@@ -1,0 +1,41 @@
+import threading
+import webbrowser
+from PyQt5.Qt import *
+from PyQt5.QtCore import *
+import setting
+from tft import tft_encrypt_to_str
+from ui.form_nav import Ui_FormNav
+class FormNav(QWidget, Ui_FormNav):
+    def __init__(self,parent=None):
+        super().__init__(parent)
+        self.set_ui()
+        self.setupUi(self)
+        self.resize(224, 88)  # 大小
+        self.move(200, 200)  # 位置
+        self.frame.setObjectName("frame_box")
+        self.bt_close.clicked.connect(lambda: self.parent().close())
+
+
+        self.bt_sponsorship.clicked.connect(lambda: webbrowser.open(setting.sponsorship_url))
+        self.clipboard = QApplication.clipboard()
+    def set_ui(self):
+        pass
+    @pyqtSlot()  # 装饰器，用于指定信号处理函数的参数类型 防止重复触发
+    def on_bt_strategy_clicked(self):
+        self.parent().window_strategy_list.setVisible(not self.parent().window_strategy_list.isVisible())
+        self.parent().window_job_and_race.setVisible(not self.parent().window_job_and_race.isVisible())
+    @pyqtSlot()  # 装饰器，用于指定信号处理函数的参数类型 防止重复触发
+    def on_bt_confirmed_clicked(self):
+        id_list=[int(item['chess_id']) for item in self.parent().window_team.chess_datas]
+        if len(id_list)<=0 or self.parent().auto_tft.moni.hwnd==0:
+            self.parent().sg.show_log.emit("请先运行游戏,点击这个后会自动把阵容复制到官方的小队规划里",(255,0,0))
+            return
+        tft_str = tft_encrypt_to_str(id_list)
+        self.clipboard.setText(tft_str)
+        threading.Thread(target=self.parent().auto_tft.click_confirmed,daemon=True).start()
+
+
+
+
+
+
