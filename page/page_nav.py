@@ -27,11 +27,12 @@ class FormNav(QWidget, Ui_FormNav):
     @pyqtSlot()  # 装饰器，用于指定信号处理函数的参数类型 防止重复触发
     def on_bt_confirmed_clicked(self):
         id_list=[int(item['chess_id']) for item in self.parent().window_team.chess_datas]
-        if len(id_list)<=0 or self.parent().auto_tft.moni.hwnd==0:
-            self.parent().sg.show_log.emit("请先运行游戏,点击这个后会自动把阵容复制到官方的小队规划里",(255,0,0))
-            return
         tft_str = tft_encrypt_to_str(id_list)
         self.clipboard.setText(tft_str)
+        if len(id_list)<=0 or self.parent().auto_tft.moni.hwnd==0:
+            self.parent().on_show_log("请先运行游戏,点击这个后会自动把阵容复制到官方的小队规划里",(255,0,0),1000)
+            return
+
         threading.Thread(target=self.parent().auto_tft.click_confirmed,daemon=True).start()
 
 

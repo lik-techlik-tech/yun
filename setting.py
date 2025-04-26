@@ -40,14 +40,27 @@ if hwnd!=0:
     # 计算实际物理尺寸
     window_width = pt_end[0] - pt_origin[0]
     window_height = pt_end[1] - pt_origin[1]
+    # 直接使用转换后的客户区坐标
+    p_left = pt_origin[0]
+    p_top = pt_origin[1]
 else:
     # 获取显示器物理分辨率
     hdc = ctypes.windll.user32.GetDC(0)
     window_width = ctypes.windll.gdi32.GetDeviceCaps(hdc, 118)  # HORZRES
     window_height = ctypes.windll.gdi32.GetDeviceCaps(hdc, 117)  # VERTRES
     ctypes.windll.user32.ReleaseDC(0, hdc)
+    p_left = 0
+    p_top = 0
 ratio =window_width / 2560  # 比例
-
+if ratio<0.1:
+    # 获取显示器物理分辨率
+    hdc = ctypes.windll.user32.GetDC(0)
+    window_width = ctypes.windll.gdi32.GetDeviceCaps(hdc, 118)  # HORZRES
+    window_height = ctypes.windll.gdi32.GetDeviceCaps(hdc, 117)  # VERTRES
+    ctypes.windll.user32.ReleaseDC(0, hdc)
+    ratio = window_width / 2560  # 比例
+    p_left = 0
+    p_top = 0
 #print(window_width)
 # 计算字体大小
 base_font_size = 13
@@ -57,7 +70,8 @@ font = QFont("Arial", new_font_size)
 prod_gold={"x":int(857*ratio),"y":int(1404*ratio),"color":[210,184,126]}
 
 # 小队提醒的位置
-prod_area_step=int(268*ratio)
+prod_area_steps=[int(267*ratio),int(269*ratio),int(269*ratio),int(269*ratio)]
+
 prod_color=[13,19,22] #没有推荐棋子时的颜色  RGB
 #挑选的几个位置颜色是否有变化来判断是否出现提醒
 prod_x1=int(658*ratio)
@@ -69,21 +83,21 @@ prod_y=int(1235*ratio)
 #5个商品位置的判断坐标合集
 prod_area_list=[]
 for prod_area in range(5):
-    prod_area_list.append([{"x":prod_x1  + prod_area_step * prod_area, "y":prod_y},
-                           {"x": prod_x2 + prod_area_step * prod_area, "y": prod_y},
-                           {"x": prod_x3 + prod_area_step * prod_area, "y": prod_y},
-                             {"x": prod_x4 + prod_area_step * prod_area, "y": prod_y},
-                           {"x": prod_x5 + prod_area_step * prod_area, "y": prod_y},
+    prod_area_list.append([{"x":prod_x1 +sum(prod_area_steps[:prod_area]) , "y":prod_y},
+                           {"x": prod_x2 +sum(prod_area_steps[:prod_area]), "y": prod_y},
+                           {"x": prod_x3 +sum(prod_area_steps[:prod_area]), "y": prod_y},
+                             {"x": prod_x4 +sum(prod_area_steps[:prod_area]), "y": prod_y},
+                           {"x": prod_x5 +sum(prod_area_steps[:prod_area]), "y": prod_y},
                            ])
 
 
 #扎克组织细胞1072
 prod_zack_list=[
-{"x":int(877*ratio),"y":int(1398*ratio),"color":[255,246,243]},
-{"x":int(881*ratio),"y":int(1405*ratio),"color":[255,246,243]},
-{"x":int(873*ratio),"y":int(1405*ratio),"color":[255,246,243]},
-{"x":int(878*ratio),"y":int(1413*ratio),"color":[255,246,243]},
-{"x":int(877*ratio),"y":int(1405*ratio),"color":[79,108,107]}
+{"x":int(877*ratio),"y":int(1398*ratio),"color":[255,246,243]}, #最上面
+{"x":int(881*ratio),"y":int(1405*ratio),"color":[255,246,243]},#左边
+{"x":int(873*ratio),"y":int(1405*ratio),"color":[255,246,243]},#右边
+{"x":int(878*ratio),"y":int(1413*ratio),"color":[255,246,243]},#下边
+{"x":int(877*ratio),"y":int(1405*ratio),"color":[79,108,107]}#中间
 ]
 
 
@@ -101,8 +115,8 @@ prod_box_pos_list=[
 prod_click_x=int(777*ratio)  #第一个商品点击的x
 prod_click_y=int(1328*ratio) #第一个商品点击的y
 prod_click_pos_list=[]
-for prod_click_pos in range(5):
-    prod_click_pos_list.append({"x":prod_click_x + prod_area_step * prod_click_pos, "y":prod_click_y})
+for i in range(5):
+    prod_click_pos_list.append({"x":prod_click_x +sum(prod_area_steps[:i]), "y":prod_click_y})
 #这坐标 用来粘贴小队的
 xiaodui_bt_pos=[
     {"x":int(2152*ratio),"y":int(32*ratio)},
@@ -111,7 +125,7 @@ xiaodui_bt_pos=[
     {"x": int(2148 * ratio), "y": int(148 * ratio)},
 ]
 
-ver="1.03"
+ver="1.05"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

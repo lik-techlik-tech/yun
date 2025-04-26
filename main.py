@@ -37,7 +37,11 @@ if __name__ == "__main__":
         #主窗口
         window_main = main()
         window_main.show()
-        window_main.update_ui()
+        window_main.update_ui(setting.p_left, setting.p_top)
+
+        if window_main.auto_tft.moni.hwnd==0:
+            window_main.update_ui()
+
         sys.exit(app.exec_())#监听消息不关闭
     else:
         # 如果不是管理员，则请求以管理员权限重新运行程序

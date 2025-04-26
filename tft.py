@@ -26,7 +26,11 @@ def tft_encrypt_to_str(id_list=list):
     hexstr_start="02"
     hexstr_end = "TFTSet14"
     # id_list 补足10个成员 补足的都用000填充后面的成员
-    hex_list=[hex_encrypt(item) for item in id_list ]
+    hex_list=[ ]
+    for item in id_list:
+        if item==10348:
+            item=11356
+        hex_list.append(hex_encrypt(item))
     #补足10个成员
     target_length = 10
     fill_value = "000"
@@ -158,12 +162,12 @@ class TFT():#云顶攻略类 单列模式
 tft = TFT()
 if __name__=="__main__":
     tft = TFT()
-    tft_hexstr = '022ee3062e730b2e830d3092f42ff2f5TFTSet14'
+    tft_hexstr = '0231d31431331230f31571a30b316000TFTSet14'
     id_list = tft_decrypt_to_list(tft_hexstr)
     tft_str = tft_encrypt_to_str(id_list)
     name_list = [tft.chess_id_to_name(item) for item in id_list]
     print("解密:", id_list, "=", name_list, "\n加密:", tft_str, "\n测试结果:", tft_str == tft_hexstr)
-    #print(tft.strategy_list)
-    [print(tft.strategy_list[x]["line_name"]) for x in range(len(tft.strategy_list))]
+    #print(tft.strategy_list)10348
+    #[print(tft.strategy_list[x]["line_name"]) for x in range(len(tft.strategy_list))]
 
 

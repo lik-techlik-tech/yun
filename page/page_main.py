@@ -29,6 +29,7 @@ class MySignals(QObject):
     hide_ui = pyqtSignal()
     show_log = pyqtSignal(str,tuple,int)
     switch_id=pyqtSignal(bool)
+    update_ui = pyqtSignal(int,int)
 class main(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
@@ -63,6 +64,7 @@ class main(QMainWindow, Ui_MainWindow):
         self.sg.hide_ui.connect(self.on_hide_ui)
         self.sg.show_log.connect(self.on_show_log)
         self.sg.switch_id.connect(self.on_switch_id)
+        self.sg.update_ui.connect(self.update_ui)
 
         moni = MoNi().create(0, 2)
         self.auto_tft = AutoTFT(moni)
@@ -82,15 +84,14 @@ class main(QMainWindow, Ui_MainWindow):
         pass
     @pyqtSlot()
     def on_hide_ui(self):
-        print(1)
         try:
             on=self.isMinimized()
             if not on:
                 self.showMinimized()
-                self.sg.show_log.emit("隐藏UI",(255,255,0),1000)
+                self.on_show_log("隐藏UI",(255,255,0),1000)
             else:
                 self.showNormal()
-                self.sg.show_log.emit("显示UI",(255,255,0),1000)
+                self.on_show_log("显示UI",(255,255,0),1000)
         except Exception as e:
             print(e)
             pass
@@ -101,15 +102,10 @@ class main(QMainWindow, Ui_MainWindow):
             self.show_log.show()
         except Exception as e:
             print(e)
-
             pass
-
     @pyqtSlot(bool)
     def on_switch_id(self,on:bool):
-
         row = self.window_strategy_list.tw_strategy_list.currentIndex().row()
-
-
         if on:
             next_row = row+ 1
         else:
@@ -120,13 +116,23 @@ class main(QMainWindow, Ui_MainWindow):
             next_row = self.window_strategy_list.tw_strategy_list.rowCount() - 1
         self.window_strategy_list.tw_strategy_list.setCurrentCell(next_row, 0)
 
-    def update_ui(self):
+    @pyqtSlot(int,int)
+    def update_ui(self,p_left=0,p_top=0):
         '''
         更新ui
         :return:
         '''
+        # 保持全屏置顶
+        self.setGeometry(p_left, p_top, setting.window_width, setting.window_height)
+        # 设置字体大小
+        self.setStyleSheet(
+            "font-family: {}; font-size: {}pt;".format(setting.font.family(), setting.font.pointSize()))
+        self.sg = MySignals()
+
         # 成员列表展示
         self.window_team.move(0, 0)
+
+
         self.window_team.resize(int(setting.ratio * 740), int(setting.ratio * 100))
         # 导航栏
         self.window_nav.move(int(setting.ratio * 740)-2, 0)
@@ -141,31 +147,32 @@ class main(QMainWindow, Ui_MainWindow):
         self.window_strategy_list.tw_strategy_list.horizontalHeader().setDefaultSectionSize(int(setting.ratio * 505))
 
         #职业和羁绊展示窗口
-        self.window_job_and_race.move(int(setting.ratio * 550), int(setting.ratio * 100)-2)
+        self.window_job_and_race.move(int(setting.ratio * 550),int(setting.ratio * 100)-2)
         self.window_job_and_race.resize(int(setting.ratio * 190), int(setting.ratio * 260))
         self.window_job_and_race.setMaximumSize(int(setting.ratio * 190), int(setting.ratio * 260))
 
         #装备推荐窗口
         self.window_equip.resize(int(setting.ratio * 344), int(setting.ratio * 440))
-        self.window_equip.move(0, self.height()-self.window_equip.height())
+        self.window_equip.move(p_left, p_top+self.height()-self.window_equip.height())
 
         # 攻略文案窗口
         self.window_doc.resize(int(setting.ratio * 800), int(setting.ratio * 176))
         self.window_doc.setMaximumSize(int(setting.ratio * 800), int(setting.ratio * 176))
-        self.window_doc.move(self.width()-self.window_doc.width()-int(setting.ratio * 68), int(setting.ratio * 60))
+        self.window_doc.move(p_left+self.width()-self.window_doc.width()-int(setting.ratio * 68), p_top+int(setting.ratio * 60))
 
         #切换攻略窗口导航
         self.window_doc_switch.resize(int(setting.ratio * 210), int(setting.ratio * 58))
+
         self.window_doc_switch.move(self.width() - self.window_doc_switch.width() - int(setting.ratio * 68), 0)
 
         #阵容站位
         self.window_location.resize(int(setting.ratio * 570), int(setting.ratio * 316))
-        self.window_location.move(self.width() - self.window_location.width() ,self.height() - self.window_location.height() )
+        self.window_location.move(p_left+self.width() - self.window_location.width() ,p_top+self.height() - self.window_location.height() )
 
         # 阵容站位
         self.window_early.resize(int(setting.ratio * 570), int(setting.ratio * 316))
-        self.window_early.move(self.width() - self.window_early.width(),
-                                  self.height() - self.window_early.height())
+        self.window_early.move(p_left+self.width() - self.window_early.width(),
+                                  p_top+self.height() - self.window_early.height())
         self.window_early.setVisible(False)
         self.window_strategy_list.setVisible(False)
         self.window_job_and_race.setVisible(False)
@@ -272,7 +279,6 @@ class main(QMainWindow, Ui_MainWindow):
 
         except Exception as e:
             print(e)
-
     def save_strategl_old_ide(self):
         # 将数据保存到 JSON 文件
         data={}

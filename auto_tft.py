@@ -72,7 +72,7 @@ class AutoTFT(HookKeyMouse):
 
                 if not is_color(color_rgb,setting.prod_color,tolerance=20):
                     #判断是否买得起
-                    color_bgr = self.screen[setting.prod_gold['y'], setting.prod_gold['x']+ setting.prod_area_step * i]
+                    color_bgr = self.screen[setting.prod_gold['y'], setting.prod_gold['x']+sum(setting.prod_area_steps[:i])]
                     color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
 
                     #print(setting.prod_gold['y'], setting.prod_gold['x']+ setting.prod_area_step * i,color_rgb,setting.prod_gold["color"])
@@ -85,12 +85,12 @@ class AutoTFT(HookKeyMouse):
         for i in range(5):
             is_ok=True
             for prod_zack in setting.prod_zack_list:
-                x=prod_zack['x']+ setting.prod_area_step * i
+                x=prod_zack['x']+sum(setting.prod_area_steps[:i])
                 y=prod_zack['y']
                 color_bgr = self.screen[y, x]
                 color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
                 #print(i ,x, y,color_rgb,prod_zack["color"])
-                if not is_color(color_rgb, prod_zack["color"], tolerance=50):
+                if not is_color(color_rgb, prod_zack["color"], tolerance=45):
                     #只要有一个颜色不对 就不是
                     is_ok=False
                     break
@@ -125,6 +125,7 @@ class AutoTFT(HookKeyMouse):
         return  True
     def click_confirmed(self):
         if self.get_game_hwnd()==0:
+
             return
         window_set_activate(self.moni.hwnd)
         for i,pos in enumerate(setting.xiaodui_bt_pos):
@@ -133,15 +134,16 @@ class AutoTFT(HookKeyMouse):
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
-
         if hwnd!=0:
-            print("绑定游戏成功")
             importlib.reload(setting)  # 强制重新加载
+            if setting.window_width>=640:
+                self.bind(hwnd)
+                return hwnd
+            else:
+                return 0
 
-            self.bind(hwnd)
 
-
-        return hwnd
+        return 0
     def run(self):
         num_err=0
         self.is_runing=True
@@ -171,14 +173,13 @@ class AutoTFT(HookKeyMouse):
                             time.sleep(0.3)
 
                 elif index ==-3:
-                    if self.moni.hwnd!=0:
-                        print("棋子提醒: 截图失败 估计是游戏最小化 或者游戏已经关闭了")
+
                     time.sleep(2)
                     self.get_game_hwnd()
                 else:
                     time.sleep(0.2)
             except :
-
+                print(traceback.format_exc())
                 time.sleep(2)
                 self.get_game_hwnd()
 

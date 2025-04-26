@@ -2,7 +2,6 @@ import html
 import traceback
 from urllib.parse import urlparse, parse_qs
 import requests
-from lanrenauto.logger_module import logger
 
 #检查更新数据的类 利用有道云笔记 读取云笔记内容实现
 """
@@ -68,7 +67,7 @@ class CheckUpdate:
                 return f"https://note.youdao.com/yws/api/personal/preview{p}?method=convert&shareToken={id}&engine=nyozo"
             return ""
         except :
-            logger.info(f"解析直链发生异常: {traceback.format_exc()}")
+            print(f"解析直链发生异常: {traceback.format_exc()}")
 if __name__ == '__main__':
     #用法例子
     jcu=CheckUpdate("https://note.youdao.com/ynoteshare/index.html?id=a14dcf04d156b49ad9f3d6f3c4261a66",
