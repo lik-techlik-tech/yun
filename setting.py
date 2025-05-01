@@ -125,7 +125,7 @@ xiaodui_bt_pos=[
     {"x": int(2148 * ratio), "y": int(148 * ratio)},
 ]
 
-ver="1.05"
+ver="1.08"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"
