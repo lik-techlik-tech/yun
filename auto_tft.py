@@ -134,8 +134,10 @@ class AutoTFT(HookKeyMouse):
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
+        print("FindWindow 返回:", hex(hwnd))
         if hwnd!=0:
             importlib.reload(setting)  # 强制重新加载
+            print("reload 后 window_width =", setting.window_width)
             if setting.window_width>=640:
                 self.bind(hwnd)
                 return hwnd
