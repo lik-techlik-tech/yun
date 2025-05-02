@@ -33,7 +33,23 @@ QPushButton:hover {
   color: rgb(209, 199, 169);
   border-radius: 10px;
 }
+QCheckBox {
 
+  color: rgb(201, 189, 154);
+}
+QCheckBox::indicator:checked {
+    background-color: rgb(122,104,71);
+    border: 2px solid rgb(122,104,71);
+    color: rgb(122,104,71);
+
+}
+
+QCheckBox::indicator {
+    background-color: rgb(129,133,135);
+    border: 2px solid rgb(129,133,135);
+    color: rgb(129,133,135);
+
+}
 QTableWidget {
   background: rgba(200, 100, 0, 0);
   border: 0px;

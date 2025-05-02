@@ -263,7 +263,9 @@ def is_color(rgb_color, target, tolerance=10):
     :param tolerance: 容差范围，默认为10
     :return: 如果在范围内，返回True；否则，返回False
     """
-    return all(abs(c - t) <= tolerance for c, t in zip(rgb_color, target))
+    # return all(abs(c - t) <= tolerance for c, t in zip(rgb_color, target))
+    return all(abs(int(c) - int(t)) <= tolerance
+               for c, t in zip(rgb_color, target))
 def load_json_file(file_path):
     with open(file_path,'r')as f:
         return  json.load(f)
