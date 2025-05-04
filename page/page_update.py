@@ -24,6 +24,7 @@ class FormUpdate(QDialog, Ui_FormUpdate):
         self.url = ""
         self.min_ver = "0.0"
         self.name = "LRTFT"
+        self.is_exit=False
     def set_ui(self):
         pass
     def set_update(self,update_info="",title="发现新版本,是否更新?",name="",url="",min_ver="0.0"):
@@ -41,6 +42,7 @@ class FormUpdate(QDialog, Ui_FormUpdate):
 
     @pyqtSlot()
     def on_bt_no_clicked(self):
+        self.is_exit = False
         self.close()
 
 
@@ -48,6 +50,7 @@ class FormUpdate(QDialog, Ui_FormUpdate):
     def on_bt_yes_clicked(self):
         subprocess.Popen(f'update.exe "{self.name}" "{self.url}"',creationflags=subprocess.CREATE_NEW_CONSOLE)
         time.sleep(2)
+        self.is_exit=True
         self.close()
 
 

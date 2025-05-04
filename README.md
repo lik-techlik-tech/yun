@@ -6,8 +6,7 @@ This tool does not involve any memory intrusion or modification behaviors. All f
 ```
 
 源码非常简单没啥要求 请自己安装python 环境以及根据报错来安装各种常用的库
-
-
+目前源码已经完全开源 欢迎各位大佬们一起提交代码参与后续的更新和开发 提建议 提bug
 如果想要学习成品一键安装包 可以关注我加入粉丝群 ,不对外开放防止小黑子高潮
 ```
 
@@ -29,7 +28,10 @@ git clone https://gitee.com/LanRenZhiNeng/lan-ren-tft.git
 python main.py
 ```
 ```
-主要需要安装的库有 pyqt5 pywin32 requests 等非常常用的库 我懒得搞一个虚拟环境区生成 requirements.txt文件,,问AI很快又答案知道要安装什么
+主要需要安装的库有 pyqt5 pywin32 requests 等非常常用的库 
+我懒得搞一个虚拟环境去生成 requirements.txt文件 
+大佬们有空的可以帮我搞一个 非常感谢! 
+问AI很快又答案知道要安装什么
 ```
 
 免责声明:

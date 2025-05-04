@@ -19,6 +19,7 @@ from page.page_equip import FormEquip
 from page.page_job_and_race import FormJobAndRace
 from page.page_location import FormLocation
 from page.page_nav import FormNav
+from page.page_set import FormSet
 from page.page_show_log import ShowLog
 from page.page_strategy_list import FormStrategyList
 from page.page_team import FormTeam
@@ -45,8 +46,8 @@ class main(QMainWindow, Ui_MainWindow):
         self.strategy=None
         # 子窗口
         self.window_nav = FormNav(self)
+        self.window_set =FormSet(self)
         self.window_team = FormTeam(self)
-
         self.window_strategy_list = FormStrategyList(self)
         self.window_job_and_race=FormJobAndRace(self)
         self.window_equip=FormEquip(self)
@@ -77,9 +78,7 @@ class main(QMainWindow, Ui_MainWindow):
 
 
         self.show_log=None
-        self.load_strategl_old_idex()
-
-
+        self.load_set()
     def set_ui(self):
         pass
     @pyqtSlot()
@@ -115,7 +114,6 @@ class main(QMainWindow, Ui_MainWindow):
         if next_row >= self.window_strategy_list.tw_strategy_list.rowCount():
             next_row = self.window_strategy_list.tw_strategy_list.rowCount() - 1
         self.window_strategy_list.tw_strategy_list.setCurrentCell(next_row, 0)
-
     @pyqtSlot(int,int)
     def update_ui(self,p_left=0,p_top=0):
         '''
@@ -131,12 +129,14 @@ class main(QMainWindow, Ui_MainWindow):
 
         # 成员列表展示
         self.window_team.move(0, 0)
-
-
         self.window_team.resize(int(setting.ratio * 740), int(setting.ratio * 100))
         # 导航栏
         self.window_nav.move(int(setting.ratio * 740)-2, 0)
-        self.window_nav.resize(int(setting.ratio * 224), int(setting.ratio * 100))
+        self.window_nav.resize(int(setting.ratio * 180), int(setting.ratio * 100))
+
+        # 设置栏
+        self.window_set.move(int(setting.ratio * 1687) , 0)
+        self.window_set.resize(int(setting.ratio * 200), int(setting.ratio * 58))
 
         # 攻略列表
         self.window_strategy_list.move(0, int(setting.ratio * 100)-2)
@@ -169,7 +169,7 @@ class main(QMainWindow, Ui_MainWindow):
         self.window_location.resize(int(setting.ratio * 570), int(setting.ratio * 316))
         self.window_location.move(p_left+self.width() - self.window_location.width() ,p_top+self.height() - self.window_location.height() )
 
-        # 阵容站位
+        # 早期过渡
         self.window_early.resize(int(setting.ratio * 570), int(setting.ratio * 316))
         self.window_early.move(p_left+self.width() - self.window_early.width(),
                                   p_top+self.height() - self.window_early.height())
@@ -260,13 +260,18 @@ class main(QMainWindow, Ui_MainWindow):
                     CreateNewImage(Path_2, Path_1, [255, 255, 255])
             except Exception as err:
                 print("羁绊图片下载失败", err,item)
-    def load_strategl_old_idex(self):
+    def load_set(self):
         try:
             with open('datas/setting.json', 'r', encoding='utf-8') as f:
                 loaded_data = json.load(f)
                 # 定位到最新的索引
                 self.window_strategy_list.tw_strategy_list.setCurrentCell(loaded_data['idex'], 0)
                 #self.window_strategy_list.tw_strategy_list.scrollToItem(self.window_strategy_list.tw_strategy_list.currentItem(), QAbstractItemView.PositionAtTop)
+                try:
+                    setting.is_seat=loaded_data['is_seat']
+                    self.window_set.cb_seat.setChecked(loaded_data['is_seat'])
+                except:
+                    self.window_set.cb_seat.setChecked(setting.is_seat)
                 if loaded_data['is_first']:
                     with open('必看说明.txt', 'r', encoding='utf-8') as f:
 
@@ -279,15 +284,16 @@ class main(QMainWindow, Ui_MainWindow):
 
         except Exception as e:
             print(e)
-    def save_strategl_old_ide(self):
+    def save_set(self):
         # 将数据保存到 JSON 文件
         data={}
         data['idex']=self.window_strategy_list.tw_strategy_list.currentIndex().row()
         data['is_first']=False
+        data['is_seat'] = self.window_set.cb_seat.isChecked()
         with open('datas/setting.json', 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=4)
     def closeEvent(self, event):
-        self.save_strategl_old_ide()
+        self.save_set()
         qApp.quit()
 
 

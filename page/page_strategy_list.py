@@ -26,7 +26,15 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         self.tw_strategy_list.setSelectionMode(QAbstractItemView.SingleSelection)
     def on_tw_strategy_list_itemSelectionChanged(self):
         # 获取选中的项
-       self.tw_strategy_list.cellWidget(self.tw_strategy_list.currentIndex().row(),0).update_item()
+        self.parent().window_equip.setVisible(True)
+        self.parent().window_location.setVisible(True)
+        self.parent().window_early.setVisible(True)
+
+        self.parent().window_set.cb_equip.setChecked(True)
+        self.parent().window_set.cb_location.setChecked(True)
+
+        self.tw_strategy_list.cellWidget(self.tw_strategy_list.currentIndex().row(),0).update_item()
+
     def set_ui(self):
         pass
     def add_team(self,strategy=None):

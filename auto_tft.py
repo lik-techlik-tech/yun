@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import QApplication
 from pynput.keyboard import KeyCode, Key
 from moni.hook_key_mouse import HookKeyMouse
 from moni.moni import MoNiInterface,MoNi
-from tools.utils import is_color, window_set_activate
+from tools.utils import is_color, window_set_activate, get_max_color, calculate_color_percentage
 from tools.screenshot import screenshot
 import setting
 class AutoTFT(HookKeyMouse):
@@ -21,6 +21,7 @@ class AutoTFT(HookKeyMouse):
         self.moni=moni
         self.screen=None
         self.sg=None
+        self.max_color=None
     def set_sg(self,sg):
         self.sg=sg
     def on_release(self, key):
@@ -43,8 +44,14 @@ class AutoTFT(HookKeyMouse):
             hwnd = win32gui.GetForegroundWindow()
             if hwnd == self.moni.hwnd:
                 self.sg.switch_id.emit(True)
+        elif key == KeyCode.from_char('d'):
+            if self.is_runing:
+                # 取到当前窗口句柄
+                hwnd = win32gui.GetForegroundWindow()
+                if hwnd == self.moni.hwnd:
+                    self.moni.mouse_move(setting.window_width//2,setting.window_height//2)
     def bind(self,hwnd):
-        self.moni.bind(hwnd)
+            self.moni.bind(hwnd)
     def should_click(self):
         '''
         判断是否应该点击
@@ -54,50 +61,75 @@ class AutoTFT(HookKeyMouse):
         self.screen=self.get_screen()
         if self.screen is None or self.moni.hwnd==0:
             return -3
-        is_ok=True
-        #先判断当前是否为购买棋子的界面
-        for p in setting.prod_box_pos_list:
-            color_bgr = self.screen[p['y'], p['x']]
-            color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
-            #print(p['x'],p['y'],color_rgb,setting.prod_box_color)
-            if not is_color(color_rgb, setting.prod_box_color, tolerance=40):
-                is_ok=False
-        if not is_ok:
-            return -2
-        #判断商品区域哪个是推荐的
-        for i,prod_area in enumerate( setting.prod_area_list):
-            for p in prod_area:
+        try:
+            is_ok=True
+            #先判断当前是否为购买棋子的界面
+            for p in setting.prod_box_pos_list:
                 color_bgr = self.screen[p['y'], p['x']]
                 color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
+                #print(p['x'],p['y'],color_rgb,setting.prod_box_color)
+                if not is_color(color_rgb, setting.prod_box_color, tolerance=40):
+                    is_ok=False
+            if not is_ok:
+                return -2
+            # 判断是否是扎克组织细胞
+            for i in range(5):
+                is_ok = True
+                for prod_zack in setting.prod_zack_list:
+                    x = prod_zack['x'] + sum(setting.prod_area_steps[:i])
+                    y = prod_zack['y']
+                    color_bgr = self.screen[y, x]
+                    color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
+                    # print(i ,x, y,color_rgb,prod_zack["color"])
+                    if not is_color(color_rgb, prod_zack["color"], tolerance=45):
+                        # 只要有一个颜色不对 就不是
+                        is_ok = False
+                        break
+                if is_ok:
+                    return i
 
-                if not is_color(color_rgb,setting.prod_color,tolerance=20):
-                    #判断是否买得起
-                    color_bgr = self.screen[setting.prod_gold['y'], setting.prod_gold['x']+sum(setting.prod_area_steps[:i])]
+
+            if setting.is_seat:
+
+                if self.max_color is not None:
+                    area_remaining=9
+                    for area in setting.seat_area_list:
+                        percentage=calculate_color_percentage(self.screen[area['y1']:area['y2'],area['x1']:area['x2']],self.max_color,50)
+                        if percentage<0.7:
+                            area_remaining-=1
+
+                    if area_remaining<1:
+                        return -4
+
+                else:
+                    time.sleep(3)
+                    self.screen = self.get_screen()
+                    self.max_color = get_max_color(self.screen[setting.seat_area['y1']:setting.seat_area['y2'],
+                                                   setting.seat_area['x1']:setting.seat_area['x2']], 10)[0]
+
+            #判断商品区域哪个是推荐的
+            for i,prod_area in enumerate( setting.prod_area_list):
+                for p in prod_area:
+                    color_bgr = self.screen[p['y'], p['x']]
                     color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
 
-                    #print(setting.prod_gold['y'], setting.prod_gold['x']+ setting.prod_area_step * i,color_rgb,setting.prod_gold["color"])
-                    if is_color(color_rgb, setting.prod_gold["color"], tolerance=50):
-                        return i
+                    if not is_color(color_rgb,setting.prod_color,tolerance=20):
+                        #判断是否买得起
+                        color_bgr = self.screen[setting.prod_gold['y'], setting.prod_gold['x']+sum(setting.prod_area_steps[:i])]
+                        color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
+
+                        #print(setting.prod_gold['y'], setting.prod_gold['x']+ setting.prod_area_step * i,color_rgb,setting.prod_gold["color"])
+                        if is_color(color_rgb, setting.prod_gold["color"], tolerance=50):
+                            return i
 
 
 
-        #判断是否是扎克组织细胞
-        for i in range(5):
-            is_ok=True
-            for prod_zack in setting.prod_zack_list:
-                x=prod_zack['x']+sum(setting.prod_area_steps[:i])
-                y=prod_zack['y']
-                color_bgr = self.screen[y, x]
-                color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
-                #print(i ,x, y,color_rgb,prod_zack["color"])
-                if not is_color(color_rgb, prod_zack["color"], tolerance=45):
-                    #只要有一个颜色不对 就不是
-                    is_ok=False
-                    break
-            if is_ok:
-                return i
 
-        return -1
+
+            return -1
+        except:
+
+            return -3
     def get_screen(self):
         return screenshot(self.moni.hwnd, 0, 0, self.moni.window_width, self.moni.window_height)
     def click_prod(self,index=0):
@@ -112,7 +144,7 @@ class AutoTFT(HookKeyMouse):
             return False
         window_set_activate(self.moni.hwnd)
         self.moni.mouse_left_click(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'],0.01)
-        time.sleep(0.2)
+        time.sleep(0.3)
         #判断是否购买成功prod_color
         self.screen = self.get_screen()
         for p in setting.prod_area_list[index]:
@@ -122,6 +154,7 @@ class AutoTFT(HookKeyMouse):
             #如果发现有一个颜色不一样  说明没有买成功还是属于提醒状态
             if not is_color(color_rgb, setting.prod_color, tolerance=40):
                 return False
+        self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
         return  True
     def click_confirmed(self):
         if self.get_game_hwnd()==0:
@@ -134,38 +167,29 @@ class AutoTFT(HookKeyMouse):
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
-        print("FindWindow 返回:", hex(hwnd))
         if hwnd!=0:
             importlib.reload(setting)  # 强制重新加载
-            print("reload 后 window_width =", setting.window_width)
+
             if setting.window_width>=640:
                 self.bind(hwnd)
+                self.max_color = None
                 return hwnd
             else:
                 return 0
-
-
         return 0
     def run(self):
         num_err=0
         self.is_runing=True
         while True:
-
             if not self.is_runing:
                 return
-
-            # if self.is_pause:
-            #     time.sleep(0.5)
-            #     continue
             try:
                 index = self.should_click()
-
                 if index >= 0 :
                     _ret=self.click_prod(index)
                     if _ret:
                         num_err=0
                     else:
-
                         num_err+=1
                         if num_err>=2:
                             self.is_runing = False
@@ -184,7 +208,6 @@ class AutoTFT(HookKeyMouse):
                 print(traceback.format_exc())
                 time.sleep(2)
                 self.get_game_hwnd()
-
 if __name__ == '__main__':
     moni =MoNi().create( 2559938,2)
     auto_tft=AutoTFT(moni)

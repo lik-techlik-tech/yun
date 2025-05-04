@@ -25,6 +25,17 @@ Path_job2 = 'datas/job2/'
 Path_race2 = 'datas/race2/'
 Path_img='datas/img/'
 Path_img2='datas/img2/'
+
+#判断是否有目录存在 如果不在就创建
+if not os.path.exists(Path_chess):os.makedirs(Path_chess)
+if not os.path.exists(Path_chess_big):os.makedirs(Path_chess_big)
+if not os.path.exists(Path_equip):os.makedirs(Path_equip)
+if not os.path.exists(Path_job):os.makedirs(Path_job)
+if not os.path.exists(Path_race):os.makedirs(Path_race)
+if not os.path.exists(Path_job2):os.makedirs(Path_job2)
+if not os.path.exists(Path_race2):os.makedirs(Path_race2)
+if not os.path.exists(Path_img):os.makedirs(Path_img)
+if not os.path.exists(Path_img2):os.makedirs(Path_img2)
 GAME_TITLE="League of Legends (TM) Client"
 GAME_CLASS="RiotWindowClass"
 # 获取窗口的屏幕坐标（包含边框和标题栏）
@@ -125,7 +136,19 @@ xiaodui_bt_pos=[
     {"x": int(2148 * ratio), "y": int(148 * ratio)},
 ]
 
-ver="1.08"
+#备战席区域530,1037,1870,1089
+seat_area={"x1":int(530*ratio),"y1":int(1037*ratio),"x2":int(1870*ratio),"y2":int(1089*ratio)}
+seat_step=int(156*ratio)
+#526,1005,613,1073
+seat_area_first={"x1":int(526*ratio),"y1":int(1005*ratio),"x2":int(613*ratio),"y2":int(1073*ratio)}
+
+#备战席的识别颜色区域 540 1014 624 1078
+seat_area_list=[]
+for i in range(9):
+    seat_area_list.append({'x1':seat_area_first['x1']+seat_step*i,'y1':seat_area_first['y1'],'x2':seat_area_first['x2']+seat_step*i,'y2':seat_area_first['y2']})
+
+is_seat=True
+ver="1.09"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

@@ -25,9 +25,6 @@ class FormEquip(QWidget, Ui_FormEquip):
         self.v_box.setAlignment(Qt.AlignTop)  # 顶部对齐
         self.v_box.setContentsMargins(0, 0, 0, 0)
         self.v_box.setSpacing(0)
-
-
-
     def set_ui(self):
         pass
     def add_equip(self,row,_type="job",id="0",num="1"):

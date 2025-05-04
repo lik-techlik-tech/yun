@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 import os
+import random
+import time
 import traceback
 import numpy as np
 import win32gui
@@ -7,221 +9,149 @@ from ctypes import windll
 import win32ui
 import win32con
 from PIL import Image
-import time
-import threading
-from functools import lru_cache, wraps
-from concurrent.futures import ThreadPoolExecutor
-
-# 全局缓存锁
-_cache_lock = threading.Lock()
-# 资源回收间隔（秒）
-CLEANUP_INTERVAL = 300
-
-
-def gdi_resource_manager(func):
-    """GDI资源自动管理装饰器"""
-
-    @wraps(func)
-    def wrapper(hwnd, *args, **kwargs):
-        try:
-            return func(hwnd, *args, **kwargs)
-        finally:
-            # 定期清理无效资源
-            if not hasattr(threading.current_thread(), 'last_cleanup'):
-                threading.current_thread().last_cleanup = time.time()
-
-            now = time.time()
-            if now - threading.current_thread().last_cleanup > CLEANUP_INTERVAL:
-                cleanup_resources()
-                threading.current_thread().last_cleanup = now
-
-    return wrapper
-
-
-def cleanup_resources():
-    """清理无效窗口资源"""
-    current_thread = threading.current_thread()
-    if hasattr(current_thread, 'gdi_pool'):
-        invalid_hwnds = [hwnd for hwnd in current_thread.gdi_pool
-                         if not win32gui.IsWindow(hwnd)]
-        for hwnd in invalid_hwnds:
-            del current_thread.gdi_pool[hwnd]
-
-
-def get_thread_resources():
-    """获取线程级GDI资源池"""
-    current_thread = threading.current_thread()
-    if not hasattr(current_thread, 'gdi_pool'):
-        current_thread.gdi_pool = {}
-    return current_thread.gdi_pool
-
-
-@lru_cache(maxsize=100)
-def get_window_rect_cached(hwnd):
-    """带缓存的窗口区域获取（线程安全）"""
-    try:
-        return win32gui.GetWindowRect(hwnd)
-    except:
-        return (0, 0, 0, 0)
-
-
-@lru_cache(maxsize=100)
-def get_client_rect_cached(hwnd):
-    """带缓存的客户区获取（线程安全）"""
-    try:
-        return win32gui.GetClientRect(hwnd)
-    except:
-        return (0, 0, 0, 0)
-
 
 def has_title_bar(hwnd):
-    """判断窗口是否有标题栏（带异常处理）"""
+    # 获取窗口样式
+    style = win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE)
+
+    # 判断是否有标题栏
+    has_title = (style & win32con.WS_CAPTION) == win32con.WS_CAPTION
+
+    return has_title
+
+
+def screenshot(hwnd, left=0, top=0, right=0, bottom=0, filename=None,is_top=False):
     try:
-        style = win32gui.GetWindowLong(hwnd, win32con.GWL_STYLE)
-        return (style & win32con.WS_CAPTION) == win32con.WS_CAPTION
-    except:
-        return False
-
-
-@gdi_resource_manager
-def screenshot(hwnd, left=0, top=0, right=0, bottom=0, filename=None, is_top=False):
-    """优化后的多线程安全截图函数"""
-    try:
-        # 缓存键生成
-        current_time = time.time()
-        window_text = win32gui.GetWindowText(hwnd) if win32gui.IsWindow(hwnd) else ""
-        cache_key = (hwnd, left, top, right, bottom, is_top, window_text)
-
-        # 检查时间窗口缓存
-        with _cache_lock:
-            thread_local = threading.current_thread()
-            if hasattr(thread_local, 'last_shot') and \
-                    (current_time - thread_local.last_time < 0.05) and \
-                    thread_local.last_key == cache_key:
-                img = thread_local.last_shot
-                if filename:
-                    Image.fromarray(img[..., [2, 1, 0]]).save(filename, quality=90)
-                return img.copy()
-
-        # 主截图逻辑
         if not is_top:
-            # 客户区截图模式
-            rect = get_client_rect_cached(hwnd)
-            width = rect[2] - rect[0]
-            height = rect[3] - rect[1]
 
-            # 资源复用逻辑
-            resources = get_thread_resources().get(hwnd)
-            if resources and (resources['width'], resources['height']) == (width, height):
-                hwnd_dc, mfc_dc, save_dc, save_bitmap = (
-                    resources['hwnd_dc'],
-                    resources['mfc_dc'],
-                    resources['save_dc'],
-                    resources['save_bitmap']
-                )
-            else:
-                # 创建新GDI资源
-                hwnd_dc = win32gui.GetDC(hwnd)
-                mfc_dc = win32ui.CreateDCFromHandle(hwnd_dc)
-                save_dc = mfc_dc.CreateCompatibleDC()
-                save_bitmap = win32ui.CreateBitmap()
-                save_bitmap.CreateCompatibleBitmap(mfc_dc, width, height)
-                save_dc.SelectObject(save_bitmap)
+            rect=win32gui.GetClientRect(hwnd)
+            width=rect[2]-rect[0]
+            height=rect[3]-rect[1]
+            #old_time=time.time()
 
-                # 缓存资源
-                get_thread_resources()[hwnd] = {
-                    'hwnd_dc': hwnd_dc,
-                    'mfc_dc': mfc_dc,
-                    'save_dc': save_dc,
-                    'save_bitmap': save_bitmap,
-                    'width': width,
-                    'height': height
-                }
-
-            # 执行截图
-            if windll.user32.PrintWindow(hwnd, save_dc.GetSafeHdc(), 3) == 0:
+            # 判断窗口是否可见
+            if not win32gui.IsWindowVisible(hwnd):
                 return None
+            # 创建设备描述表
+            hwnd_dc = win32gui.GetDC(hwnd)   #GetWindowDC
+            mfc_dc = win32ui.CreateDCFromHandle(hwnd_dc)
+            save_dc = mfc_dc.CreateCompatibleDC()
 
-            # 转换图像数据
+            # 创建位图对象
+            save_bitmap = win32ui.CreateBitmap()
+            save_bitmap.CreateCompatibleBitmap(mfc_dc, width, height)
+
+            # 将位图对象绑定到设备描述表
+            save_dc.SelectObject(save_bitmap)
+            result = windll.user32.PrintWindow(hwnd, save_dc.GetSafeHdc(),3)   #0  1 或者3  3没有透明通道信息
+            if result == 0:
+               return None
+            # 将截图保存到位图对象中
+            #save_dc.BitBlt((0, 0), (width, height), mfc_dc, (left, top), win32con.SRCCOPY)#win32con.CAPTUREBLT  win32con.SRCCOPY
+            # 将位图对象转换为OpenCV图像
             bmp_info = save_bitmap.GetInfo()
             bmp_str = save_bitmap.GetBitmapBits(True)
-            img = np.frombuffer(bmp_str, dtype='uint8').reshape(
-                (bmp_info['bmHeight'], bmp_info['bmWidth'], 4))
-            img = img[top:bottom, left:right]
+            img = np.frombuffer(bmp_str, dtype='uint8').reshape((bmp_info['bmHeight'], bmp_info['bmWidth'], 4))
+            img=img[top:bottom, left:right]
+            if filename is not None:
+                # 提取文件夹路径
+                folder_path = os.path.dirname(filename)
+                # 检查文件夹是否存在，如果不存在则创建
+                if not os.path.exists(folder_path):
+                    os.makedirs(folder_path)
+                # 保存位图对象到文件
+                img_pil = Image.fromarray(img[..., [2, 1, 0]])
+                img_pil.save(filename, format='JPEG', quality=90)
+
+
+            # 删除对象，释放资源
+            save_dc.DeleteDC()
+
+            win32gui.ReleaseDC(hwnd, hwnd_dc)
+            win32gui.DeleteObject(save_bitmap.GetHandle())
+            #print(time.time()-old_time)
+            return img
         else:
-            # 窗口截图模式
+            #old_time = time.time()
             if has_title_bar(hwnd):
-                win_rect = get_window_rect_cached(hwnd)
-                cli_rect = get_client_rect_cached(hwnd)
-                title_w = (win_rect[2] - win_rect[0]) - (cli_rect[2] - cli_rect[0])
-                title_h = (win_rect[3] - win_rect[1]) - (cli_rect[3] - cli_rect[1])
-                abs_left = left + win_rect[0] + title_w - 8
-                abs_top = top + win_rect[1] + title_h - 8
+                window_rect = win32gui.GetWindowRect(hwnd)
+                client_rect = win32gui.GetClientRect(hwnd)
+
+                # 计算非客户区域的尺寸
+                title_bar_width = (window_rect[2] - window_rect[0]) - (client_rect[2] - client_rect[0])
+                title_bar_height = (window_rect[3] - window_rect[1]) - (client_rect[3] - client_rect[1])
+
+
+                width = (right - left)
+                height = (bottom - top)
+                left=left+window_rect[0]+title_bar_width-8
+                top=top+window_rect[1]+title_bar_height-8
             else:
-                win_rect = get_window_rect_cached(hwnd)
-                abs_left = left + win_rect[0]
-                abs_top = top + win_rect[1]
+                rect = win32gui.GetWindowRect(hwnd)
+                width = (right - left)
+                height = (bottom - top)
+                left = left + rect[0]
+                top = top + rect[1]
 
-            width, height = right - left, bottom - top
 
-            # 桌面DC获取
+            # 获取桌面窗口的句柄
             hdesktop = win32gui.GetDesktopWindow()
+
+            # 获取设备上下文
             desktop_dc = win32gui.GetWindowDC(hdesktop)
-            mem_dc = win32ui.CreateDCFromHandle(desktop_dc).CreateCompatibleDC()
+            img_dc = win32ui.CreateDCFromHandle(desktop_dc)
 
-            # 创建临时位图
-            __screenshot = win32ui.CreateBitmap()
-            __screenshot.CreateCompatibleBitmap(win32ui.CreateDCFromHandle(desktop_dc), width, height)
-            mem_dc.SelectObject(__screenshot)
+            # 创建一个兼容DC
+            mem_dc = img_dc.CreateCompatibleDC()
 
-            # 执行截图
-            mem_dc.BitBlt((0, 0), (width, height),
-                          win32ui.CreateDCFromHandle(desktop_dc),
-                          (abs_left, abs_top), win32con.SRCCOPY)
+            # 创建一个位图对象
+            screenshot = win32ui.CreateBitmap()
+            screenshot.CreateCompatibleBitmap(img_dc, width, height)
 
-            # 转换图像数据
-            bmp_info = __screenshot.GetInfo()
-            bmp_str = __screenshot.GetBitmapBits(True)
-            img = np.frombuffer(bmp_str, dtype='uint8').reshape(
-                (bmp_info['bmHeight'], bmp_info['bmWidth'], 4))
+            # 将位图选入内存DC
+            mem_dc.SelectObject(screenshot)
 
-            # 释放临时资源
+            # 使用BitBlt函数从屏幕复制到内存DC
+            mem_dc.BitBlt((0, 0), (width, height), img_dc, (left, top), win32con.SRCCOPY)
+
+            # 将位图保存为文件
+
+
+            # 将位图对象转换为OpenCV图像
+            bmp_info = screenshot.GetInfo()
+            bmp_str = screenshot.GetBitmapBits(True)
+            img = np.frombuffer(bmp_str, dtype='uint8').reshape((bmp_info['bmHeight'], bmp_info['bmWidth'], 4))
+
+            if filename is not None:
+                # 保存位图对象到文件
+                img_pil = Image.fromarray(img[..., [2, 1, 0]])
+                img_pil.save(filename, format='JPEG', quality=90)
+
+            # 释放对象
             mem_dc.DeleteDC()
-            win32gui.DeleteObject(__screenshot.GetHandle())
+            win32gui.DeleteObject(screenshot.GetHandle())
             win32gui.ReleaseDC(hdesktop, desktop_dc)
+            #print(time.time()-old_time,img.shape)
+            return img
 
-        # 文件保存
-        if filename:
-            os.makedirs(os.path.dirname(filename), exist_ok=True)
-            Image.fromarray(img[..., [2, 1, 0]]).save(filename, quality=90)
 
-        # 更新线程缓存
-        with _cache_lock:
-            thread_local = threading.current_thread()
-            thread_local.last_shot = img.copy()
-            thread_local.last_time = current_time
-            thread_local.last_key = cache_key
 
-        return img
-
-    except Exception as e:
-        #print(f"Screenshot error: {str(e)}")
+    except :
+        #print(traceback.format_exc())
         return None
-    finally:
-        # 显式释放桌面DC资源
-        if is_top and 'desktop_dc' in locals():
-            win32gui.ReleaseDC(win32gui.GetDesktopWindow(), desktop_dc)
 
 
-# 使用示例
-if __name__ == "__main__":
-    def test_screenshot():
-        hwnd = win32gui.GetDesktopWindow()
-        img = screenshot(hwnd, is_top=True, right=800, bottom=600)
-        if img is not False:
-            print(f"Screenshot success! Image shape: {img.shape}")
 
 
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        futures = [executor.submit(test_screenshot) for _ in range(5)]
-        [f.result() for f in futures]
+
+
+
+
+
+
+
+
+
+
+
+

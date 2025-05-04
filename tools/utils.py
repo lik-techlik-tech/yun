@@ -1,9 +1,12 @@
 import ctypes
 import json
 import math
+import sys
 
 import cv2
 import numpy as np
+import time
+from collections import defaultdict
 import psutil
 import win32con
 import win32gui
@@ -263,9 +266,7 @@ def is_color(rgb_color, target, tolerance=10):
     :param tolerance: 容差范围，默认为10
     :return: 如果在范围内，返回True；否则，返回False
     """
-    # return all(abs(c - t) <= tolerance for c, t in zip(rgb_color, target))
-    return all(abs(int(c) - int(t)) <= tolerance
-               for c, t in zip(rgb_color, target))
+    return all(abs(int(c) - int(t)) <= tolerance for c, t in zip(rgb_color, target))
 def load_json_file(file_path):
     with open(file_path,'r')as f:
         return  json.load(f)
@@ -700,3 +701,76 @@ def Hero_filter(chess, price='0', jobId='0', raceId='0', keyword=''):
     except:
 
         return chess
+def get_max_color(cv_img=None, tolerance=10):
+    #只保留3通道
+    if cv_img is None:
+        return None
+
+    red_region = cv2.cvtColor(cv_img, cv2.COLOR_BGRA2BGR)
+    # 颜色统计函数（允许±30色差）
+    # 统计颜色
+    color_counts = count_colors(red_region,tolerance)
+    # 找出出现最多的颜色
+    most_common = max(color_counts.items(), key=lambda x: x[1])
+    return most_common[0],most_common[1]
+def count_colors(region, tolerance=30):
+    '''
+    统计所有颜色 出现的次数
+    :param region:
+    :param tolerance:
+    :return:
+    '''
+    color_counts = defaultdict(int)
+    for row in region:
+        for pixel in row:
+            # 将BGR转为元组作为键
+            b, g, r = map(int, pixel)
+            # 查找相似颜色（已有颜色±30范围内视为相同）
+            found = False
+            for existing in color_counts:
+                if (abs(existing[0] - b) <= tolerance and
+                        abs(existing[1] - g) <= tolerance and
+                        abs(existing[2] - r) <= tolerance):
+                    color_counts[existing] += 1
+                    found = True
+                    break
+            if not found:
+                color_counts[(b, g, r)] = 1
+    return color_counts
+def calculate_color_percentage(cv_img, target_color, tolerance=10):
+    """
+    计算图像中与目标颜色相近的像素所占百分比（30偏色内都算）
+
+    参数:
+        image: numpy数组形式的图像，形状为(height, width, 3)或(height, width, 4)
+        target_color: 目标颜色，格式为(R, G, B)或(R, G, B, A)
+        tolerance: 颜色容差范围，默认为30
+
+    返回:
+        目标颜色占比（0-1之间的浮点数）
+    """
+    image = cv2.cvtColor(cv_img, cv2.COLOR_BGRA2BGR)
+    # 确保图像是numpy数组
+    img_array = np.array(image)
+
+    # 提取RGB通道（忽略alpha通道如果存在）
+    rgb = img_array[..., :3]
+
+    target_rgb = np.array(target_color[:3])
+
+    # 计算每个像素与目标颜色的欧式距离
+    color_diff = np.sqrt(np.sum((rgb - target_rgb) ** 2, axis=2))
+
+    # 统计在容差范围内的像素数量
+    matching_pixels = np.sum(color_diff <= tolerance)
+    total_pixels = rgb.shape[0] * rgb.shape[1]
+
+    # 计算占比
+    percentage = matching_pixels / total_pixels
+
+    return percentage
+def is_compiled():
+    return (hasattr(sys, 'frozen') or
+            hasattr(sys, '_MEIPASS') or
+            getattr(sys, 'frozen', False))
+
