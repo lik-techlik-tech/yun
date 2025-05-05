@@ -22,17 +22,19 @@ https://www.python.org/ftp/python/3.12.3/python-3.12.3-amd64.exe
 git clone https://gitee.com/LanRenZhiNeng/lan-ren-tft.git
 ```
 
-#### 4.执行命令 就可以启动了  如果遇到错误,请拿错误去 自己问问GPT 或者百度问问咋办就可以慢慢把支持库安装齐全:
+#### 3.下载所有需要的库和框架  如果网络不行 请自己百度去找镜像源:
+
+```
+pip install -r requirements.txt
+```
+#### 4.执行命令 就可以启动了  如果遇到错误,请拿错误去 自己问问GPT:
 
 ```
 python main.py
 ```
-```
-主要需要安装的库有 pyqt5 pywin32 requests 等非常常用的库 
-我懒得搞一个虚拟环境去生成 requirements.txt文件 
-大佬们有空的可以帮我搞一个 非常感谢! 
-问AI很快又答案知道要安装什么
-```
+
+#### **注意执行命令的目录必须是源码main.py同目录 否则会报错**
+
 
 免责声明:
 本工具并无任何入侵内存和修改的行为,所有功能绿色健康纯模拟!

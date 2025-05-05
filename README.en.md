@@ -9,11 +9,11 @@ This tool does not involve any memory intrusion or modification behaviors. All f
 ```
 
 
-The source code is very simple and there are no specific requirements. Please install the Python environment by yourself and install various commonly used libraries based on the error messages. 
+The source code is very simple and has no special requirements. Please install the Python environment by yourself and install various commonly used libraries based on the error messages.
 
+The source code is now completely open source. We welcome all experts to submit code and participate in the subsequent updates and development, offer suggestions and report bugs.
 
-
-If you want to learn about the one-click installation package for the finished product, you can follow me and join the fan group. It's not open to the public to prevent the "little black dog" from having an orgasm. ```
+If you want to learn about the one-click installation package of the finished product, you can follow me and join the fan group. It is not open to the public to prevent troublemakers from causing chaos. ```
 
 
 ## Source Code Execution Tutorial:
@@ -22,50 +22,59 @@ If you want to learn about the one-click installation package for the finished p
 ```
 https://www.python.org/ftp/python/3.12.3/python-3.12.3-amd64.exe
 ```
-2. Download the source code or click the download button yourself to obtain it: 
+2. Download the source code or click the download button yourself: 
 
 ```
 git clone https://gitee.com/LanRenZhiNeng/lan-ren-tft.git
 ```
 
 
-4. Execute the command and it will start. If you encounter any errors, please refer to the error messages and ask GPT or search on Baidu for solutions. Gradually, you can install all the supporting libraries. 
+3. Download all the necessary libraries and frameworks. If the network is not working, please search for mirror sources on Baidu by yourself. 
+
+```
+pip install -r requirements.txt
+```
+Just execute the command and it will start. If you encounter any errors, please ask GPT about them yourself. 
 
 ```
 python main.py
 ```
-```
-The main libraries that need to be installed include pyqt5, pywin32, requests and other very commonly used libraries. I'm too lazy to set up a virtual environment and generate a requirements.txt file. Just ask the AI and it will quickly provide me with the answer and tell me what needs to be installed. ```
+
+
+Note that the directory where the command is executed must be the same as the directory where the source code main.py is located; otherwise, an error will occur. 
+
 
 
 Disclaimer:
-This tool does not engage in any actions of invading memory or modifying. All functions are green, healthy, and purely simulated!
-In theory, everything has the risk of being banned due to the freedom of the game. Any consequences and accidents that occur after using this tool will be borne by the user themselves.
-The detailed information such as the formation, heroes, equipment, equipment attachments, and professions displayed in the tool are all sourced from the official website.
-All functions of this tool are free and available for unlimited use! The main purpose is for communication and learning of technical skills!
-If the user uses it for gaming, it is purely the personal insistence of the user! I do not advocate, require, recommend, or be responsible for it!
-If there are any objections, please immediately delete the related resources of this program, including exe files, etc!
-This tool is completely free and open-source. It is prohibited from being used for commercial purposes! Please note that do not violate local laws and regulations! All consequences are your own responsibility!
-I am not responsible for any form of liability, including criminal and civil liability! 
+This tool does not perform any memory intrusion or modification. All functions are green, healthy, and purely simulated!
+Theoretically, there is a risk of account suspension for everything! Because the game is free, all consequences and accidents that occur after use are the responsibility of the user.
+The detailed information of the lineups, heroes, equipment, connections, and occupations displayed in the tool is all from the official website.
+All functions of the tool are free and unrestricted for use! The main purpose is for communication and learning of technology!
+If the user uses it for the game, it is purely the user's personal insistence! I do not advocate, require, or recommend it! I am not responsible!
+If you have any objections, please delete all related resources of this program immediately, including exe files, etc.
+This tool is completely free and open source. It is prohibited to be used for commercial purposes! Please be aware not to violate local laws and regulations! All consequences are borne by yourself!
+I am not responsible for any form of liability, including criminal and civil! 
 
 
 
-Do not disturb! Also, do not attempt to access any resources shared by me! Thank you for your cooperation! Once discovered, they will be directly blocked and handled!
- 
-Instruction for Use: 
+Do not disturb! Also, do not attempt to access any resources shared by me! Thank you for your cooperation! If discovered, direct blocking will be implemented! 
 
-1. Desktop - Right-click - Display Settings. The zoom must be set to 100%.
-2. The game resolution must be in the 16:9 format. If your monitor is not of this format, please adjust the resolution to 16:9 within the game.
-3. The game must be set to have no borders. Otherwise, the window cannot be maximized.
-4. It must be run with administrator privileges by right-clicking. 
 
-Operation Procedure:
-1. Click on "Official Team Formation"
-2. Select a formation. You can either use the mouse to control or press the "Up" and "Down" keys to switch formations.
-3. Click on "Team Planning". It will automatically copy the formation data to the squad planning reminder provided by the official.
-If it fails, you can manually paste it yourself. At this point, your clipboard already has the formation text. 
+
+Instructions for Use: 
+
+1. Right-click on the desktop - Display settings - The scaling must be 100%.
+2. The game resolution must be in a 16:9 aspect ratio. If your monitor is not, please adjust the resolution in the game to 16:9.
+3. The game must be set to borderless mode; otherwise, the window cannot be pinned to the top.
+4. It must be run as an administrator by right-clicking. 
+
+Operation process:
+1. Click on "Official Lineup"
+2. Select a lineup. Use the mouse to control or press the up and down keys to switch lineups.
+3. Click on "Squad Planning". It will automatically copy the lineup data to the official squad planning reminder.
+If it fails, you can manually paste. At this time, the lineup text is already in your clipboard. 
 
 Hotkey Instructions:
-1. Press the tilde (~) key to close the automatic card-drawing function.
+1. Press ~ (tilde) to turn off auto card drawing.
 2. Press the Home key to hide/show the UI.
-3. Press the up/down arrow keys to switch the lineup.
+3. Press the Up and Down arrow keys to switch lineups.
