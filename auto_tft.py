@@ -29,6 +29,7 @@ class AutoTFT(HookKeyMouse):
             if self.is_runing:
                 self.sg.show_log.emit("关闭拿牌模式",(255,0,0),2000)
                 self.is_runing=False
+                self.max_color = None
             else:
                 self.sg.show_log.emit("开启拿牌模式",(255,255,0),2000)
                 self.is_runing=True
@@ -160,11 +161,14 @@ class AutoTFT(HookKeyMouse):
         if self.get_game_hwnd()==0:
 
             return
+        self.sg.hide_ui.emit()
+
         window_set_activate(self.moni.hwnd)
         for i,pos in enumerate(setting.xiaodui_bt_pos):
             time.sleep(0.4)
             self.moni.mouse_left_click(pos['x'], pos['y'], 0.05)
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
+        self.sg.hide_ui.emit()
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
         if hwnd!=0:
