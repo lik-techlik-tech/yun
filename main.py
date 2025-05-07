@@ -33,8 +33,9 @@ if __name__ == "__main__":
                     window_update.set_update(updatetxt,
                                              f"当前版本:{setting.ver}  发现新版本 V{vardata[1]} 是否需要更新?",
                                              vardata[0], vardata[2], vardata[3])
-                    is_exit=window_update.is_exit
+
                     window_update.exec_()
+                    is_exit = window_update.is_exit
                     if is_exit:
                         sys.exit()
         else:
