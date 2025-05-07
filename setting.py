@@ -132,9 +132,9 @@ for i in range(5):
 xiaodui_bt_pos=[
     {"x":int(2152*ratio),"y":int(32*ratio)},
     {"x": int(494 * ratio), "y": int(112 * ratio)},
-    {"x": int(2063 * ratio), "y": int(399 * ratio)},
-    {"x": int(1856 * ratio), "y": int(433 * ratio)},
-    {"x": int(1118 * ratio), "y": int(655 * ratio)},
+    # {"x": int(2063 * ratio), "y": int(399 * ratio)},
+    # {"x": int(1856 * ratio), "y": int(433 * ratio)},
+    #{"x": int(1118 * ratio), "y": int(655 * ratio)},
     {"x": int(1472*ratio), "y": int(254*ratio)},
     {"x": int(1697*ratio), "y": int(815*ratio)},
     {"x": int(2148 * ratio), "y": int(148 * ratio)},
@@ -152,7 +152,7 @@ for i in range(9):
     seat_area_list.append({'x1':seat_area_first['x1']+seat_step*i,'y1':seat_area_first['y1'],'x2':seat_area_first['x2']+seat_step*i,'y2':seat_area_first['y2']})
 
 is_seat=True
-ver="1.1"
+ver="1.11"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

@@ -62,6 +62,7 @@ class ItemStrategy(QWidget, Ui_ItemStrategy):
         window_main.window_doc.set_doc(self.strategy)
         window_main.window_location.set_location(self.strategy)
         window_main.window_early.set_early(self.strategy)
+
         #print(self.strategy)
 
 

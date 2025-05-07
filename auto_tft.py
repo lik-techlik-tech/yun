@@ -29,7 +29,7 @@ class AutoTFT(HookKeyMouse):
             if self.is_runing:
                 self.sg.show_log.emit("关闭拿牌模式",(255,0,0),2000)
                 self.is_runing=False
-                self.max_color = None
+
             else:
                 self.sg.show_log.emit("开启拿牌模式",(255,255,0),2000)
                 self.is_runing=True
@@ -58,11 +58,12 @@ class AutoTFT(HookKeyMouse):
         判断是否应该点击
         :return: 返回 -1 -2 -3  代表没有找到  0代表第一个 1代表第二个 以此类推
         '''
-
         self.screen=self.get_screen()
+
         if self.screen is None or self.moni.hwnd==0:
             return -3
         try:
+
             is_ok=True
             #先判断当前是否为购买棋子的界面
             for p in setting.prod_box_pos_list:
@@ -102,11 +103,16 @@ class AutoTFT(HookKeyMouse):
                     if area_remaining<1:
                         return -4
 
+
                 else:
-                    time.sleep(3)
+                    window_set_activate(self.moni.hwnd)
+                    self.moni.mouse_move(setting.window_width//2, setting.window_height//2)
+                    time.sleep(0.2)
+                    self.moni.mouse_move(setting.window_width // 2, setting.window_height // 2)
                     self.screen = self.get_screen()
                     self.max_color = get_max_color(self.screen[setting.seat_area['y1']:setting.seat_area['y2'],
                                                    setting.seat_area['x1']:setting.seat_area['x2']], 10)[0]
+                    self.sg.show_log.emit("初始化备战席颜色", (255, 255, 0), 2000)
 
             #判断商品区域哪个是推荐的
             for i,prod_area in enumerate( setting.prod_area_list):
@@ -129,6 +135,7 @@ class AutoTFT(HookKeyMouse):
 
             return -1
         except:
+            print(traceback.format_exc())
 
             return -3
     def get_screen(self):
@@ -171,6 +178,7 @@ class AutoTFT(HookKeyMouse):
         self.sg.hide_ui.emit()
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
+
         if hwnd!=0:
             importlib.reload(setting)  # 强制重新加载
 

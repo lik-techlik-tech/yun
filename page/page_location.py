@@ -18,7 +18,7 @@ class FormLocation(QWidget, Ui_FormLocation):
         self.setAttribute(Qt.WA_TranslucentBackground, True)  # 透明背景支持
         self.setVisible(True)
         #self.frame.setAttribute(Qt.WA_TranslucentBackground, True)  # 透明背景支持
-        self.setWindowOpacity(0.8)  # 设置1-0之间设置窗口透明度
+        self.setWindowOpacity(0.7)  # 设置1-0之间设置窗口透明度
         self.h_box_list = []  # 横向的
     def set_ui(self):
         pass

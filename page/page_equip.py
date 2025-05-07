@@ -18,7 +18,7 @@ class FormEquip(QWidget, Ui_FormEquip):
         self.setAttribute(Qt.WA_TranslucentBackground, True)  # 透明背景支持
         self.setVisible(True)
         # self.frame.setAttribute(Qt.WA_TranslucentBackground, True)  # 透明背景支持
-        self.setWindowOpacity(0.8)  # 设置1-0之间设置窗口透明度
+        self.setWindowOpacity(0.7)  # 设置1-0之间设置窗口透明度
         self.frame.setObjectName("frame_box")
         self.v_box=QVBoxLayout(self.frame)
 

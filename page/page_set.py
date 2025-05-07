@@ -30,12 +30,13 @@ class FormSet(QWidget, Ui_FormSet):
 
         else:
             self.parent().window_location.setVisible(True)
-            self.parent().window_early.setVisible(True)
+            #self.parent().window_early.setVisible(True)
 
     @pyqtSlot(int)
     def on_cb_seat_stateChanged(self, index):
         if index == 0:
             setting.is_seat=False
+            self.parent().auto_tft.max_color = None
         else:
             setting.is_seat=True
 
