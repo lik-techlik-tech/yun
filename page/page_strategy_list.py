@@ -28,7 +28,7 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         # 获取选中的项
         self.parent().window_equip.setVisible(True)
         self.parent().window_location.setVisible(True)
-        self.parent().window_early.setVisible(True)
+        #self.parent().window_early.setVisible(True)
 
         self.parent().window_set.cb_equip.setChecked(True)
         self.parent().window_set.cb_location.setChecked(True)

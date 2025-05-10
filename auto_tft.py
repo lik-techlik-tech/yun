@@ -165,11 +165,10 @@ class AutoTFT(HookKeyMouse):
         self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
         return  True
     def click_confirmed(self):
-        if self.get_game_hwnd()==0:
-
+        hwnd = win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
+        if hwnd==0:
             return
         self.sg.hide_ui.emit()
-
         window_set_activate(self.moni.hwnd)
         for i,pos in enumerate(setting.xiaodui_bt_pos):
             time.sleep(0.4)

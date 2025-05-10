@@ -35,11 +35,12 @@ class ItemJobAndRace(QWidget, Ui_ItemJobAndRace):
         self.lb_background.setPixmap(QPixmap(_data[0]))
         self.lb_ico.setPixmap(QPixmap(_data[1]))
         self.lb_name.setText(f" {num} {_data[2]['name']}")
+        ttt=str(_data[2]['level']).replace(', \'', '<br>').replace('\n','').replace('\'', '').replace('{', '').replace('}', '')
         txt_tool=f"""<h2 style="color:#FFFFFF;text-align:center;">{num} {_data[2]['name']}</h2>
             <h3 style="color:#825418;"> {_data[2]['introduce']}</h2>
                 
                         <h4 style="color:#E7E7E9;">
-                        {str(_data[2]['level']).replace(', \'', '<br>').replace('\n','').replace('\'', '').replace('{', '').replace('}', '')}
+                        {ttt}
                         </h2>"""
         self.lb_name.setToolTip(txt_tool)
         self.lb_ico.setToolTip(txt_tool)

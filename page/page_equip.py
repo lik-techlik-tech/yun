@@ -52,7 +52,7 @@ class FormEquip(QWidget, Ui_FormEquip):
             return
         # 清空h_box
         clear_layout(self.v_box)
-        txt_tool=f"""<h2 style="color:#E7E7E9;"> {strategy['detail']['equipment_info'].replace('&amp;nbsp;','').replace("&#10;","\n")}</h2>"""
+        txt_tool=f"""<h2 style="color:#E7E7E9;"> {strategy['detail']['equipment_info'].replace('&amp;nbsp;','')}</h2>""".replace("&#10;","\n")
         self.frame.setToolTip(txt_tool)
         hero_location=strategy['detail']['hero_location']
         level_3_heros = strategy['detail']['level_3_heros']

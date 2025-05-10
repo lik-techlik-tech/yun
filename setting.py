@@ -152,7 +152,7 @@ for i in range(9):
     seat_area_list.append({'x1':seat_area_first['x1']+seat_step*i,'y1':seat_area_first['y1'],'x2':seat_area_first['x2']+seat_step*i,'y2':seat_area_first['y2']})
 
 is_seat=True
-ver="1.11"
+ver="1.12"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"
