@@ -8,6 +8,7 @@ import numpy as np
 import time
 from collections import defaultdict
 import psutil
+import win32api
 import win32con
 import win32gui
 from ctypes import wintypes
@@ -773,4 +774,7 @@ def is_compiled():
     return (hasattr(sys, 'frozen') or
             hasattr(sys, '_MEIPASS') or
             getattr(sys, 'frozen', False))
+def is_button_down(button=1):
+    #  0x02  0x01   右键 左键   win32con.VK_LBUTTON
+    return win32api.GetAsyncKeyState(button) & 0x8000 != 0
 

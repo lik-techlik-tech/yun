@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import threading
+import webbrowser
 
 import setting
 import requests
@@ -273,13 +274,14 @@ class main(QMainWindow, Ui_MainWindow):
                 except:
                     self.window_set.cb_seat.setChecked(setting.is_seat)
                 if loaded_data['is_first']:
-                    with open('必看说明.txt', 'r', encoding='utf-8') as f:
 
-                        self.show_log = ShowLog( "30秒后自动消失    "+f.read(),time_end=30000, color=(255, 255, 0))
-
+                    webbrowser.open("https://docs.qq.com/doc/DSUhpcUJoWHF4TExo")
+                    self.show_log = ShowLog(
+                        "懒人TFT永久免费且已经开源!\n如果你在淘宝闲鱼等商业购买,说明你已经上当了!\n请立即找他们退款!\n请仔细阅读打开的网页中的协议内容,认可则继续,不认可请24小时内删除",
+                        time_end=7000, color=(255, 255, 0))
                 else:
-                    self.show_log = ShowLog("懒人TFT永久免费!欢迎使用!\n按~反撇号 开启/关闭拿牌 \n按Home键 隐藏/显示UI",
-                                            time_end=2000, color=(255, 255, 0))
+                    self.show_log = ShowLog("懒人TFT永久免费且已经开源!\n如果你在淘宝闲鱼等商业购买,说明你已经上当了!\n请立即找他们退款!\n按~反撇号 开启/关闭拿牌 \n按Home键 隐藏/显示UI",
+                                            time_end=7000, color=(255, 255, 0))
                 self.show_log.show()
 
         except Exception as e:

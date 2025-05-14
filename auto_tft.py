@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import QApplication
 from pynput.keyboard import KeyCode, Key
 from moni.hook_key_mouse import HookKeyMouse
 from moni.moni import MoNiInterface,MoNi
-from tools.utils import is_color, window_set_activate, get_max_color, calculate_color_percentage
+from tools.utils import is_color, window_set_activate, get_max_color, calculate_color_percentage, is_button_down
 from tools.screenshot import screenshot
 import setting
 class AutoTFT(HookKeyMouse):
@@ -59,7 +59,8 @@ class AutoTFT(HookKeyMouse):
         :return: 返回 -1 -2 -3  代表没有找到  0代表第一个 1代表第二个 以此类推
         '''
         self.screen=self.get_screen()
-
+        if is_button_down(1):
+            return -1
         if self.screen is None or self.moni.hwnd==0:
             return -3
         try:
@@ -208,9 +209,7 @@ class AutoTFT(HookKeyMouse):
                             return
                         else:
                             time.sleep(0.3)
-
                 elif index ==-3:
-
                     time.sleep(2)
                     self.get_game_hwnd()
                 else:
