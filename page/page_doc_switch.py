@@ -9,6 +9,7 @@ class FormDocSwitch(QWidget, Ui_FormDocSwitch):
         self.resize(224, 88)  # 大小
         self.move(200, 200)  # 位置
         self.frame.setObjectName("frame_box")
+        self.bt_close.clicked.connect(lambda: self.parent().close())
     def switch_doc(self,_typer="早期"):
         window_main = self.parent()
 

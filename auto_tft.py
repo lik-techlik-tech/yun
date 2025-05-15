@@ -128,6 +128,12 @@ class AutoTFT(HookKeyMouse):
 
                         #print(setting.prod_gold['y'], setting.prod_gold['x']+ setting.prod_area_step * i,color_rgb,setting.prod_gold["color"])
                         if is_color(color_rgb, setting.prod_gold["color"], tolerance=50):
+
+                            if setting.mode == 2 and i == 4:  # 天选格子
+                                color_god_bgr = self.screen[setting.pos_god[1], setting.pos_god[0]]
+                                color_god_rgb = [color_god_bgr[2], color_god_bgr[1], color_god_bgr[0]]
+                                if not is_color(color_god_rgb, setting.color_god, tolerance=12):
+                                    return -1
                             return i
 
 
@@ -173,7 +179,7 @@ class AutoTFT(HookKeyMouse):
         window_set_activate(self.moni.hwnd)
         for i,pos in enumerate(setting.xiaodui_bt_pos):
             time.sleep(0.4)
-            self.moni.mouse_left_click(pos['x'], pos['y'], 0.05)
+            self.moni.mouse_left_click(pos['x'], pos['y'], 0.1)
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
         self.sg.hide_ui.emit()
     def get_game_hwnd(self):

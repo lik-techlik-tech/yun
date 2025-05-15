@@ -151,14 +151,20 @@ seat_area_list=[]
 for i in range(9):
     seat_area_list.append({'x1':seat_area_first['x1']+seat_step*i,'y1':seat_area_first['y1'],'x2':seat_area_first['x2']+seat_step*i,'y2':seat_area_first['y2']})
 
+#判断是否是天选  如果是天选 不帮忙买防止错乱,,
+
+color_god=[16,34,35]
+pos_god=[int(1977*ratio),int(1290*ratio)]
+
 is_seat=True
-ver="1.13"
+mode=1 #赛博之城  2 强音争霸
+ver="1.14"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"
 sponsorship_url="http://w.kami.vip/s/FSUtd45z"
 
-chess_url="http://game.gtimg.cn/images/lol/act/img/tft/champions/"
+chess_url= "http://game.gtimg.cn/images/lol/act/img/tft/champions/"
 chess_big_url="http://game.gtimg.cn/images/lol/tftstore/s12/624x318/"
 
 # 添加临时路径

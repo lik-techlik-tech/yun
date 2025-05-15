@@ -92,8 +92,12 @@ class FormEarly(QWidget, Ui_FormEarly):
         self.h_box_list.append(h_box)
         self.v_box.addLayout(h_box)
     def __add_hero(self,chess_id="",h_box=None):
+        if setting.mode == 1:
+            chess_list = tft.chess_list
+        else:
+            chess_list = tft.chess_list2
         try:
-            chess_data = chessId_get_data(tft.chess_list, chess_id)
+            chess_data = chessId_get_data(chess_list, chess_id)
         except:
             return
         chess_level = 1

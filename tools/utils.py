@@ -335,7 +335,7 @@ def chessId_get_data(chess, hero_id):
 
     for item in chess:
 
-        if hero_id == item['chessId']:
+        if hero_id == item["chessId"]:
 
             return item
 
@@ -777,4 +777,13 @@ def is_compiled():
 def is_button_down(button=1):
     #  0x02  0x01   右键 左键   win32con.VK_LBUTTON
     return win32api.GetAsyncKeyState(button) & 0x8000 != 0
-
+def chess_id_to_tftid(chess_data,chess_id):
+    '''
+    把tft的chessid转换为tft的id
+    :param chess_data:
+    :param chess_id:
+    :return:
+    '''
+    for item in chess_data:
+        if item['chessId'] == chess_id:
+            return item['TFTID']

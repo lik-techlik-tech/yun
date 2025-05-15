@@ -40,21 +40,29 @@ class ItemStrategy(QWidget, Ui_ItemStrategy):
             else:
                 self.lb_tphot.setPixmap(QPixmap(setting.Path_img + "S.png"))
             self.lb_title.setText(strategy['detail']['line_name'])
-    def update_item(self):
+    def update_item(self,mode=1):
         hero_location = self.strategy['detail']['hero_location']
         level_3_heros = self.strategy['detail']['level_3_heros']
         chess_datas = []
+
+        if mode==1:
+            chess_list=tft.chess_list
+        else:
+            chess_list = tft.chess_list2
         for heroitem in hero_location:
             try:
                 if heroitem['chess_type'] != 'hero':
                     continue
             except:
                 continue
-            chess_data = chessId_get_data(tft.chess_list, heroitem['hero_id'])
+
+            chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
+
             d = {'chess_id': heroitem['hero_id'], 'chess_name': chess_data["displayName"],
                  'chess_level': "3" if heroitem['hero_id'] in level_3_heros else "1",
                  'chess_price': chess_data["price"]}
             chess_datas.append(d)
+
         window_main=self.parent().parent().parent().parent().parent()
         window_main.window_team.set_teams(chess_datas)
         window_main.window_job_and_race.set_job_and_race(self.strategy)

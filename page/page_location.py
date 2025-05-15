@@ -26,6 +26,10 @@ class FormLocation(QWidget, Ui_FormLocation):
 
         if strategy is None:
             return
+        if setting.mode == 1:
+            chess_list = tft.chess_list
+        else:
+            chess_list = tft.chess_list2
         # 清空box
         clear_layout(self.v_box)
         hero_location = strategy['detail']['hero_location']
@@ -49,7 +53,7 @@ class FormLocation(QWidget, Ui_FormLocation):
                     pos = item['location'].split(',')
                     if int(pos[0])-1==i and int(pos[1])-1==j:
                         try:
-                            chess_data = chessId_get_data(tft.chess_list, item['hero_id'])
+                            chess_data = chessId_get_data(chess_list, item['hero_id'])
                         except:
                             continue
                         if chess_data["price"] == '1':
@@ -76,6 +80,8 @@ class FormLocation(QWidget, Ui_FormLocation):
                 lb_chess_ico.setPixmap(QPixmap(chess_path))
                 if chess_path != Path_img + 'none.png':
                     lb_name = QLabel(frame_chess)
+                    if "阿卡丽" in chess_name:  # 名字太长处理一下
+                        chess_name = "阿卡丽"
                     lb_name.setText(chess_name)
                     lb_name.setObjectName("lb_chess_name2")
                     lb_name.setAlignment(Qt.AlignVCenter | Qt.AlignHCenter)

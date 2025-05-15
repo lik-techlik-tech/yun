@@ -50,6 +50,14 @@ class FormEquip(QWidget, Ui_FormEquip):
 
         if strategy is None:
             return
+        if setting.mode == 1:
+            chess_list = tft.chess_list
+            equip_list = tft.equip_list
+
+        else:
+            chess_list = tft.chess_list2
+            equip_list = tft.equip_list2
+
         # 清空h_box
         clear_layout(self.v_box)
         txt_tool=f"""<h2 style="color:#E7E7E9;"> {strategy['detail']['equipment_info'].replace('&amp;nbsp;','')}</h2>""".replace("&#10;","\n")
@@ -58,7 +66,7 @@ class FormEquip(QWidget, Ui_FormEquip):
         level_3_heros = strategy['detail']['level_3_heros']
         for heroitem in hero_location:
             if heroitem['equipment_id'] != '':
-                chess_data = chessId_get_data(tft.chess_list, heroitem['hero_id'])
+                chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
                 d = {'chess_id': heroitem['hero_id'],
                      'chess_name': chess_data["displayName"],
                      'chess_level': "3" if heroitem['hero_id'] in level_3_heros else "1",
@@ -83,7 +91,7 @@ class FormEquip(QWidget, Ui_FormEquip):
                 item_h_box.addWidget(lb_jt)
 
                 for equi in heroitem['equipment_id'].split(','):
-                    equip_data = equipId_get_data(tft.equip_list, equi)
+                    equip_data = equipId_get_data(equip_list, equi)
                     if equip_data is None:  # 排除错误
                         continue
                     item_equip = ItemEquip(item_frame)

@@ -1,5 +1,7 @@
 from PyQt5 import QtCore
 from PyQt5.Qt import *
+
+import setting
 from ui.form_strategy_list import Ui_FormStrategyList
 from page.page_item_strategy import ItemStrategy
 class FormStrategyList(QWidget, Ui_FormStrategyList):
@@ -10,7 +12,7 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         self.resize(744, 95)  # 大小
         self.move(0, 0)  # 位置
         self.frame.setObjectName("frame_box")
-
+        self.is_lock=False
         # 禁止编辑
         self.tw_strategy_list.setEditTriggers(QAbstractItemView.NoEditTriggers)
         # 水平表格头显示和隐藏
@@ -25,15 +27,16 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         self.tw_strategy_list.setColumnCount(1)
         self.tw_strategy_list.setSelectionMode(QAbstractItemView.SingleSelection)
     def on_tw_strategy_list_itemSelectionChanged(self):
-        # 获取选中的项
-        self.parent().window_equip.setVisible(True)
-        self.parent().window_location.setVisible(True)
-        #self.parent().window_early.setVisible(True)
+        if not self.is_lock:
+            # 获取选中的项
+            self.parent().window_equip.setVisible(True)
+            self.parent().window_location.setVisible(True)
+            self.parent().window_early.setVisible(False)
+            self.parent().window_set.cb_equip.setChecked(True)
+            self.parent().window_set.cb_location.setChecked(True)
 
-        self.parent().window_set.cb_equip.setChecked(True)
-        self.parent().window_set.cb_location.setChecked(True)
+            self.tw_strategy_list.cellWidget(self.tw_strategy_list.currentIndex().row(),0).update_item(setting.mode)
 
-        self.tw_strategy_list.cellWidget(self.tw_strategy_list.currentIndex().row(),0).update_item()
 
     def set_ui(self):
         pass
@@ -54,9 +57,13 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         if len(strategy_list)==0:
             return
         # 清空列表
+        self.is_lock=True
+        self.tw_strategy_list.setRowCount(0)
         self.tw_strategy_list.clear()
         for item in strategy_list:
+
             self.add_team(item)
+        self.is_lock = False
     def test(self):
         '''
         测试展示

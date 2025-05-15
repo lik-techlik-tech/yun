@@ -58,7 +58,8 @@ class main(QMainWindow, Ui_MainWindow):
         self.window_early=FormEarly(self)
         self.tft = tft
         self.down_imgs()
-        self.load_strategy_list()
+        self.down_imgs(2)
+
         # 设置字体大小
         self.setStyleSheet(
             "font-family: {}; font-size: {}pt;".format(setting.font.family(), setting.font.pointSize()))
@@ -67,7 +68,6 @@ class main(QMainWindow, Ui_MainWindow):
         self.sg.show_log.connect(self.on_show_log)
         self.sg.switch_id.connect(self.on_switch_id)
         self.sg.update_ui.connect(self.update_ui)
-
         moni = MoNi().create(0, 2)
         self.auto_tft = AutoTFT(moni)
         self.auto_tft.set_sg(self.sg)
@@ -76,8 +76,6 @@ class main(QMainWindow, Ui_MainWindow):
         HookKeyMouse.start_global_hook()
         self.thread_auto_tft=threading.Thread(target=self.auto_tft.run,daemon=True)
         self.thread_auto_tft.start()
-
-
         self.show_log=None
         self.load_set()
     def set_ui(self):
@@ -162,9 +160,9 @@ class main(QMainWindow, Ui_MainWindow):
         self.window_doc.move(p_left+self.width()-self.window_doc.width()-int(setting.ratio * 68), p_top+int(setting.ratio * 60))
 
         #切换攻略窗口导航
-        self.window_doc_switch.resize(int(setting.ratio * 210), int(setting.ratio * 58))
+        self.window_doc_switch.resize(int(setting.ratio * 240), int(setting.ratio * 58))
 
-        self.window_doc_switch.move(self.width() - self.window_doc_switch.width() - int(setting.ratio * 68), 0)
+        self.window_doc_switch.move(self.width() - self.window_doc_switch.width() - int(setting.ratio * 38), 0)
 
         #阵容站位
         self.window_location.resize(int(setting.ratio * 570), int(setting.ratio * 316))
@@ -178,18 +176,31 @@ class main(QMainWindow, Ui_MainWindow):
         self.window_strategy_list.setVisible(False)
         self.window_job_and_race.setVisible(False)
         self.window_doc.setVisible(False)
-    def load_strategy_list(self):
+    def load_strategy_list(self,mode=1):
         """
         加载官方阵容
         """
-        self.window_strategy_list.set_teams(self.tft.strategy_list)
-    def down_imgs(self):
+        if mode==1:
+            self.window_strategy_list.set_teams(self.tft.strategy_list)
+        elif mode==2:
+            self.window_strategy_list.set_teams(self.tft.strategy_list2)
+    def down_imgs(self,mode=1):
         '''
         下载官网的图片数据
         :return:
         '''
+        if mode==1:
+            chess_list=self.tft.chess_list
+            equip_list=self.tft.equip_list
+            job_list=self.tft.job_list
+            race_list=self.tft.race_list
+        else :
+            chess_list = self.tft.chess_list2
+            equip_list = self.tft.equip_list2
+            job_list = self.tft.job_list2
+            race_list = self.tft.race_list2
         # '棋子图片'
-        for item in self.tft.chess_list:
+        for item in chess_list:
             name = item['name']
             Path_1 = f"{setting.Path_chess}/{name}"
             if os.path.exists(Path_1) == False:
@@ -198,19 +209,19 @@ class main(QMainWindow, Ui_MainWindow):
                 with open(Path_1, 'wb') as f:
                     f.write(res.content)
 
-        # '棋子大图'
-        for item in self.tft.chess_list:
-            name = item['name'].split('.')[0]
-            Path_1 = f"{setting.Path_chess_big}/{name}.jpg"
-            if os.path.exists(Path_1) == False:
-                url = f"{setting.chess_big_url}{name}.jpg"
-                res = requests.get(url)
-
-                with open(Path_1, 'wb') as f:
-                    f.write(res.content)
+        # # '棋子大图'
+        # for item in self.tft.chess_list:
+        #     name = item['name'].split('.')[0]
+        #     Path_1 = f"{setting.Path_chess_big}/{name}.jpg"
+        #     if os.path.exists(Path_1) == False:
+        #         url = f"{setting.chess_big_url}{name}.jpg"
+        #         res = requests.get(url)
+        #
+        #         with open(Path_1, 'wb') as f:
+        #             f.write(res.content)
 
         # '装备图片'
-        for item in self.tft.equip_list:
+        for item in equip_list:
             name = item['imagePath'].split('/')[-1]
             Path_1 = f"{setting.Path_equip}/{name}"
             if os.path.exists(Path_1) == False:
@@ -222,7 +233,7 @@ class main(QMainWindow, Ui_MainWindow):
                     f.write(res.content)
 
         # '职业图片'
-        for item in self.tft.job_list:
+        for item in job_list:
             try:
 
                 name = item['imagePath'].split('/')[-1]
@@ -243,7 +254,7 @@ class main(QMainWindow, Ui_MainWindow):
                 print("职业图片下载失败", err,item)
 
         #'羁绊图片'
-        for item in self.tft.race_list:
+        for item in race_list:
             try:
                 name = item['imagePath'].split('/')[-1]
                 Path_1 = f"{setting.Path_race}/{name}"
@@ -265,6 +276,13 @@ class main(QMainWindow, Ui_MainWindow):
         try:
             with open('datas/setting.json', 'r', encoding='utf-8') as f:
                 loaded_data = json.load(f)
+
+                try:
+                    setting.mode = loaded_data['mode']
+
+                except:
+                    setting.mode = 1
+                self.load_strategy_list(setting.mode)
                 # 定位到最新的索引
                 self.window_strategy_list.tw_strategy_list.setCurrentCell(loaded_data['idex'], 0)
                 #self.window_strategy_list.tw_strategy_list.scrollToItem(self.window_strategy_list.tw_strategy_list.currentItem(), QAbstractItemView.PositionAtTop)
@@ -291,6 +309,7 @@ class main(QMainWindow, Ui_MainWindow):
         data={}
         data['idex']=self.window_strategy_list.tw_strategy_list.currentIndex().row()
         data['is_first']=False
+        data['mode'] = setting.mode
         data['is_seat'] = self.window_set.cb_seat.isChecked()
         with open('datas/setting.json', 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=4)

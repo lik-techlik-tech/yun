@@ -9,7 +9,7 @@ class FormSet(QWidget, Ui_FormSet):
         self.resize(224, 88)  # 大小
         self.move(200, 200)  # 位置
         self.frame.setObjectName("frame_box")
-        self.cb_location
+
 
     def set_ui(self):
         pass

@@ -1,4 +1,6 @@
 from PyQt5.Qt import *
+
+import setting
 from tft import tft
 from tools.utils import clear_layout, chessId_get_data, equipId_get_data, job_get_background_sf, race_get_background_sf
 from ui.form_job_and_race import Ui_FormJobAndRace
@@ -19,10 +21,21 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
     def set_ui(self):
         pass
     def add_job_and_race(self,row,_type="job",id="0",num="1"):
-        if _type=="job":
-            _data=job_get_background_sf(tft.job_list, id,num)
+
+        if setting.mode == 1:
+
+            race_list=tft.race_list
+            job_list=tft.job_list
         else:
-            _data = race_get_background_sf(tft.race_list, id,num)
+
+            race_list = tft.race_list2
+            job_list = tft.job_list2
+
+        if _type=="job":
+            _data=job_get_background_sf(job_list, id,num)
+        else:
+            _data = race_get_background_sf(race_list, id,num)
+
         if _data is None:
             return 0
         item_chess=ItemJobAndRace(self)
@@ -43,6 +56,13 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
             return
         # 清空h_box
         clear_layout(self.v_box)
+        if setting.mode == 1:
+            chess_list = tft.chess_list
+            equip_list=tft.equip_list
+
+        else:
+            chess_list = tft.chess_list2
+            equip_list = tft.equip_list2
 
         hero_location=strategy['detail']['hero_location']
         job_list = []
@@ -50,7 +70,7 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
         for item in hero_location:
             #统计阵容里面的棋字 job和race的数量
             try:
-                chess_data = chessId_get_data(tft.chess_list, item['hero_id'])
+                chess_data = chessId_get_data(chess_list, item['hero_id'])
                 if chess_data is None:
                     continue
             except:
@@ -66,7 +86,7 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
             # 看看装备里是否有转职和羁绊
             if item['equipment_id'] != '':
                 for equi in item['equipment_id'].split(','):
-                    equi_data = equipId_get_data(tft.equip_list, equi)
+                    equi_data = equipId_get_data(equip_list, equi)
                     if equi_data is None:  # 排除错误
                         continue
                     # 将羁绊和职业数据存进容器
@@ -86,9 +106,12 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
                         key=lambda x: job_list.count(x),
                         reverse=True)
         row=0
+
+
         for job_id in job_ss:
             num=job_list.count(job_id)
             row+=self.add_job_and_race(row,"job",job_id, num)
+
         # 统计种族并按数量降序排序
         race_ss = sorted({}.fromkeys(race_list).keys(),
                          key=lambda x: race_list.count(x),

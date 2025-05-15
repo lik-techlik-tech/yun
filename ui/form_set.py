@@ -14,7 +14,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 class Ui_FormSet(object):
     def setupUi(self, FormSet):
         FormSet.setObjectName("FormSet")
-        FormSet.resize(214, 33)
+        FormSet.resize(241, 34)
         FormSet.setStyleSheet("")
         self.verticalLayout = QtWidgets.QVBoxLayout(FormSet)
         self.verticalLayout.setContentsMargins(0, 0, 0, 0)

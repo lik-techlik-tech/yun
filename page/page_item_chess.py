@@ -42,12 +42,25 @@ class ItemChess(QWidget, Ui_ItemChess):
             self.lb_chess_level.setText("★★★")
         else:
             self.lb_chess_level.setText("")
+        if "阿卡丽" in chess_name:#名字太长处理一下
+            chess_name="阿卡丽"
+        if setting.mode==1:
+            chess_list=tft.chess_list
+            job_list = tft.job_list
+            race_list=tft.race_list
+        else:
+            chess_list = tft.chess_list2
+            job_list = tft.job_list2
+            race_list = tft.race_list2
         self.lb_chess_name.setText(chess_name)
-        chess_ico=f"datas/chess/{chess_id}.png"
-        chess_data=chessId_get_data(tft.chess_list, chess_id)
+
+
+        chess_data=chessId_get_data(chess_list, chess_id)
+        chess_ico = f"datas/chess/{chess_data['name']}"
         self.lb_chess_ico.setScaledContents(True)
-        self.lb_chess_ico.setPixmap(QPixmap(f"datas/chess/{chess_id}.png"))
-        txt_tool=tanChudataForm(chess_data, tft.job_list, tft.race_list)
+
+        self.lb_chess_ico.setPixmap(QPixmap(chess_ico))
+        txt_tool=tanChudataForm(chess_data, job_list, race_list)
         self.lb_chess_ico.setToolTip(txt_tool)
         self.lb_chess_level.setToolTip(txt_tool)
         self.lb_chess_name.setToolTip(txt_tool)

@@ -14,7 +14,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 class Ui_FormDocSwitch(object):
     def setupUi(self, FormDocSwitch):
         FormDocSwitch.setObjectName("FormDocSwitch")
-        FormDocSwitch.resize(330, 37)
+        FormDocSwitch.resize(355, 37)
         self.horizontalLayout = QtWidgets.QHBoxLayout(FormDocSwitch)
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout.setSpacing(0)
@@ -62,6 +62,15 @@ class Ui_FormDocSwitch(object):
         self.bt_enemy.setFont(font)
         self.bt_enemy.setObjectName("bt_enemy")
         self.horizontalLayout_2.addWidget(self.bt_enemy)
+        self.bt_close = QtWidgets.QPushButton(self.frame)
+        font = QtGui.QFont()
+        font.setFamily("微软雅黑")
+        font.setPointSize(11)
+        font.setBold(True)
+        font.setWeight(75)
+        self.bt_close.setFont(font)
+        self.bt_close.setObjectName("bt_close")
+        self.horizontalLayout_2.addWidget(self.bt_close)
         self.horizontalLayout.addWidget(self.frame)
 
         self.retranslateUi(FormDocSwitch)
@@ -74,3 +83,4 @@ class Ui_FormDocSwitch(object):
         self.bt_d_time.setText(_translate("FormDocSwitch", "D牌"))
         self.bt_location.setText(_translate("FormDocSwitch", "站位"))
         self.bt_enemy.setText(_translate("FormDocSwitch", "克制"))
+        self.bt_close.setText(_translate("FormDocSwitch", "退出"))
