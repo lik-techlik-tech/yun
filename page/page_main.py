@@ -298,7 +298,7 @@ class main(QMainWindow, Ui_MainWindow):
                         "懒人TFT永久免费且已经开源!\n如果你在淘宝闲鱼等商业购买,说明你已经上当了!\n请立即找他们退款!\n请仔细阅读打开的网页中的协议内容,认可则继续,不认可请24小时内删除",
                         time_end=7000, color=(255, 255, 0))
                 else:
-                    self.show_log = ShowLog("懒人TFT永久免费且已经开源!\n如果你在淘宝闲鱼等商业购买,说明你已经上当了!\n请立即找他们退款!\n按~反撇号 开启/关闭拿牌 \n按Home键 隐藏/显示UI",
+                    self.show_log = ShowLog("懒人TFT永久免费且已经开源!\n如果你在淘宝闲鱼等商业购买,说明你已经上当了!\n请立即找他们退款!\n按~反撇号 开启/关闭拿牌 \n按Home键 隐藏/显示UI  \n 按 左 右 方向键 光速位移",
                                             time_end=7000, color=(255, 255, 0))
                 self.show_log.show()
 

@@ -24,10 +24,11 @@ class FormNav(QWidget, Ui_FormNav):
         self.parent().window_strategy_list.setVisible(not self.parent().window_strategy_list.isVisible())
         self.parent().window_job_and_race.setVisible(not self.parent().window_job_and_race.isVisible())
 
-        setting.mode=1
-        if self.parent().window_strategy_list.isVisible():
 
-            self.parent().load_strategy_list(setting.mode)
+        if self.parent().window_strategy_list.isVisible():
+            if setting.mode == 2:
+                setting.mode = 1
+                self.parent().load_strategy_list(setting.mode)
 
     @pyqtSlot()  # 装饰器，用于指定信号处理函数的参数类型 防止重复触发
     def on_bt_strategy2_clicked(self):
@@ -35,9 +36,10 @@ class FormNav(QWidget, Ui_FormNav):
         self.parent().window_strategy_list.setVisible(not self.parent().window_strategy_list.isVisible())
         self.parent().window_job_and_race.setVisible(not self.parent().window_job_and_race.isVisible())
 
-        setting.mode =2
         if self.parent().window_strategy_list.isVisible():
-            self.parent().load_strategy_list(setting.mode)
+            if setting.mode == 1:
+                setting.mode = 2
+                self.parent().load_strategy_list(setting.mode)
     @pyqtSlot()  # 装饰器，用于指定信号处理函数的参数类型 防止重复触发
     def on_bt_confirmed_clicked(self):
 

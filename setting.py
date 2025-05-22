@@ -154,11 +154,38 @@ for i in range(9):
 #判断是否是天选  如果是天选 不帮忙买防止错乱,,
 
 color_god=[16,34,35]
-pos_god=[int(1977*ratio),int(1290*ratio)]
+pos_god=[int(1977*ratio),int(1255*ratio)]
+
+
+#光速位移  需要交换的坐标  最左右 2个格子
+location_pos_list=[
+
+    # 第四行
+    {"x1": int(781 * ratio), "y1": int(830 * ratio), "x2": int(1812 * ratio), "y2": int(830 * ratio)},
+    {"x1": int((948) * ratio), "y1": int(869* ratio), "x2": int(1613 * ratio), "y2": int(862 * ratio)},
+    #{"x1": int((781 + 171+171) * ratio), "y1": int(906 * ratio), "x2": int((1812 - 171-171) * ratio), "y2": int(906 * ratio)},
+
+    # 第三行
+    {"x1": int(697 * ratio), "y1": int(774 * ratio), "x2": int(1703 * ratio), "y2": int(774 * ratio)},
+    {"x1": int((697 + 167) * ratio), "y1": int(774 * ratio), "x2": int((1703 - 167) * ratio), "y2": int(774 * ratio)},
+    #{"x1": int((697 + 167+ 167) * ratio), "y1": int(774 * ratio), "x2": int((1703 - 167-167) * ratio), "y2": int(774 * ratio)},
+
+
+    # 第一行
+    {"x1": int(751 * ratio), "y1": int(580 * ratio), "x2": int(1674 * ratio), "y2": int(580 * ratio)},
+    {"x1": int((751 + 154) * ratio), "y1": int(580 * ratio), "x2": int((1674 - 154) * ratio), "y2": int(580 * ratio)},
+    #{"x1": int((751 + 154+ 154) * ratio), "y1": int(580 * ratio), "x2": int((1674 - 154- 154) * ratio), "y2": int(580 * ratio)},
+
+    # 第二行
+    {"x1": int(813 * ratio), "y1": int(685 * ratio), "x2": int(1761 * ratio), "y2": int(685 * ratio)},
+    {"x1": int((813 + 158) * ratio), "y1": int(685 * ratio), "x2": int((1761 - 158) * ratio), "y2": int(685 * ratio)},
+    #{"x1": int((813 + 158+ 158) * ratio), "y1": int(685 * ratio), "x2": int((1761 - 158-158) * ratio), "y2": int(685 * ratio)},
+
+]
 
 is_seat=True
 mode=1 #赛博之城  2 强音争霸
-ver="1.14"
+ver="1.18"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

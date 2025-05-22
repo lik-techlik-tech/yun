@@ -18,6 +18,7 @@ class AutoTFT(HookKeyMouse):
         super().__init__(hookKey=True, hookMouse=False)
         self.is_runing=False
         self.is_pause=False
+        self.is_change_location=False
         self.moni=moni
         self.screen=None
         self.sg=None
@@ -45,12 +46,24 @@ class AutoTFT(HookKeyMouse):
             hwnd = win32gui.GetForegroundWindow()
             if hwnd == self.moni.hwnd:
                 self.sg.switch_id.emit(True)
+        elif key == Key.left:
+            hwnd = win32gui.GetForegroundWindow()
+            if hwnd == self.moni.hwnd:
+                self.sg.show_log.emit("光速位移\n←←←←←←←←←", (255, 255, 0), 600)
+                threading.Thread(target=self.run_change_location,args=(2,),daemon=True).start()
+        elif key == Key.right:
+            hwnd = win32gui.GetForegroundWindow()
+            if hwnd == self.moni.hwnd:
+                self.sg.show_log.emit("光速位移\n→→→→→→→→→", (255, 255, 0), 600)
+                threading.Thread(target=self.run_change_location,args=(1,),daemon=True).start()
         elif key == KeyCode.from_char('d'):
-            if self.is_runing:
+            if self.is_runing and setting.is_seat:
                 # 取到当前窗口句柄
                 hwnd = win32gui.GetForegroundWindow()
                 if hwnd == self.moni.hwnd:
-                    self.moni.mouse_move(setting.window_width//2,setting.window_height//2)
+                    if is_button_down(1):
+                        self.moni.mouse_left_up()
+                    self.moni.mouse_move(int(482*setting.ratio), int(1186*setting.ratio))
     def bind(self,hwnd):
             self.moni.bind(hwnd)
     def should_click(self):
@@ -76,20 +89,21 @@ class AutoTFT(HookKeyMouse):
             if not is_ok:
                 return -2
             # 判断是否是扎克组织细胞
-            for i in range(5):
-                is_ok = True
-                for prod_zack in setting.prod_zack_list:
-                    x = prod_zack['x'] + sum(setting.prod_area_steps[:i])
-                    y = prod_zack['y']
-                    color_bgr = self.screen[y, x]
-                    color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
-                    # print(i ,x, y,color_rgb,prod_zack["color"])
-                    if not is_color(color_rgb, prod_zack["color"], tolerance=45):
-                        # 只要有一个颜色不对 就不是
-                        is_ok = False
-                        break
-                if is_ok:
-                    return i
+            if setting.mode == 1 :  # 天选格子
+                for i in range(5):
+                    is_ok = True
+                    for prod_zack in setting.prod_zack_list:
+                        x = prod_zack['x'] + sum(setting.prod_area_steps[:i])
+                        y = prod_zack['y']
+                        color_bgr = self.screen[y, x]
+                        color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
+                        # print(i ,x, y,color_rgb,prod_zack["color"])
+                        if not is_color(color_rgb, prod_zack["color"], tolerance=45):
+                            # 只要有一个颜色不对 就不是
+                            is_ok = False
+                            break
+                    if is_ok:
+                        return i
 
 
             if setting.is_seat:
@@ -132,8 +146,9 @@ class AutoTFT(HookKeyMouse):
                             if setting.mode == 2 and i == 4:  # 天选格子
                                 color_god_bgr = self.screen[setting.pos_god[1], setting.pos_god[0]]
                                 color_god_rgb = [color_god_bgr[2], color_god_bgr[1], color_god_bgr[0]]
-                                if not is_color(color_god_rgb, setting.color_god, tolerance=12):
+                                if not is_color(color_god_rgb, setting.color_god, tolerance=10):
                                     return -1
+
                             return i
 
 
@@ -169,7 +184,8 @@ class AutoTFT(HookKeyMouse):
             #如果发现有一个颜色不一样  说明没有买成功还是属于提醒状态
             if not is_color(color_rgb, setting.prod_color, tolerance=40):
                 return False
-        self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
+        if setting.is_seat:
+            self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
         return  True
     def click_confirmed(self):
         hwnd = win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
@@ -201,6 +217,9 @@ class AutoTFT(HookKeyMouse):
         while True:
             if not self.is_runing:
                 return
+            if self.is_change_location:
+                time.sleep(0.5)
+                continue
             try:
                 index = self.should_click()
                 if index >= 0 :
@@ -224,6 +243,28 @@ class AutoTFT(HookKeyMouse):
                 print(traceback.format_exc())
                 time.sleep(2)
                 self.get_game_hwnd()
+    def run_change_location(self,fx=1):
+        if self.is_change_location:
+            return
+        self.is_change_location=True
+        for pos in setting.location_pos_list:
+            if not self.is_runing:
+                return
+            if fx==1:
+                self.moni.mouse_left_down(pos['x1'], pos['y1'])
+                time.sleep(0.03)
+                self.moni.mouse_move(pos['x2'], pos['y2'])
+                time.sleep(0.03)
+                self.moni.mouse_left_up(pos['x2'], pos['y2'])
+            elif fx==2:
+                self.moni.mouse_left_down(pos['x2'], pos['y2'])
+                time.sleep(0.03)
+                self.moni.mouse_move(pos['x1'], pos['y1'])
+                time.sleep(0.03)
+                self.moni.mouse_left_up(pos['x1'], pos['y1'])
+            time.sleep(0.03)
+
+        self.is_change_location = False
 if __name__ == '__main__':
     moni =MoNi().create( 2559938,2)
     auto_tft=AutoTFT(moni)
