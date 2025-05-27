@@ -74,10 +74,11 @@ class main(QMainWindow, Ui_MainWindow):
         self.auto_tft.get_game_hwnd()
         # 启动全局钩子
         HookKeyMouse.start_global_hook()
-        self.thread_auto_tft=threading.Thread(target=self.auto_tft.run,daemon=True)
-        self.thread_auto_tft.start()
+
         self.show_log=None
         self.load_set()
+        self.thread_auto_tft = threading.Thread(target=self.auto_tft.run, daemon=True)
+        self.thread_auto_tft.start()
     def set_ui(self):
         pass
     @pyqtSlot()

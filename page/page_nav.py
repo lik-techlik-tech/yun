@@ -15,7 +15,7 @@ class FormNav(QWidget, Ui_FormNav):
         self.resize(224, 88)  # 大小
         self.move(200, 200)  # 位置
         self.frame.setObjectName("frame_box")
-        self.bt_sponsorship.clicked.connect(lambda: webbrowser.open(setting.sponsorship_url))
+        self.bt_sponsorship.clicked.connect(lambda: webbrowser.open(setting.sponsorship_url) )
         self.clipboard = QApplication.clipboard()
     def set_ui(self):
         pass

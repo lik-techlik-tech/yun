@@ -161,7 +161,7 @@ pos_god=[int(1977*ratio),int(1255*ratio)]
 location_pos_list=[
 
     # 第四行
-    {"x1": int(781 * ratio), "y1": int(830 * ratio), "x2": int(1812 * ratio), "y2": int(830 * ratio)},
+    {"x1": int(781 * ratio), "y1": int(850 * ratio), "x2": int(1812 * ratio), "y2": int(850 * ratio)},
     {"x1": int((948) * ratio), "y1": int(869* ratio), "x2": int(1613 * ratio), "y2": int(862 * ratio)},
     #{"x1": int((781 + 171+171) * ratio), "y1": int(906 * ratio), "x2": int((1812 - 171-171) * ratio), "y2": int(906 * ratio)},
 
@@ -183,9 +183,9 @@ location_pos_list=[
 
 ]
 
-is_seat=True
+is_seat=False
 mode=1 #赛博之城  2 强音争霸
-ver="1.18"
+ver="1.19"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

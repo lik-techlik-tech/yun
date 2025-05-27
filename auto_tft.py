@@ -19,6 +19,7 @@ class AutoTFT(HookKeyMouse):
         self.is_runing=False
         self.is_pause=False
         self.is_change_location=False
+        self.num_err = 0
         self.moni=moni
         self.screen=None
         self.sg=None
@@ -56,14 +57,14 @@ class AutoTFT(HookKeyMouse):
             if hwnd == self.moni.hwnd:
                 self.sg.show_log.emit("光速位移\n→→→→→→→→→", (255, 255, 0), 600)
                 threading.Thread(target=self.run_change_location,args=(1,),daemon=True).start()
-        elif key == KeyCode.from_char('d'):
-            if self.is_runing and setting.is_seat:
-                # 取到当前窗口句柄
-                hwnd = win32gui.GetForegroundWindow()
-                if hwnd == self.moni.hwnd:
-                    if is_button_down(1):
-                        self.moni.mouse_left_up()
-                    self.moni.mouse_move(int(482*setting.ratio), int(1186*setting.ratio))
+        # elif key == KeyCode.from_char('d'):
+        #     if self.is_runing and setting.is_seat:
+        #         # 取到当前窗口句柄
+        #         hwnd = win32gui.GetForegroundWindow()
+        #         if hwnd == self.moni.hwnd:
+        #             if is_button_down(1):
+        #                 self.moni.mouse_left_up()
+        #             self.moni.mouse_move(int(482*setting.ratio), int(1186*setting.ratio))
     def bind(self,hwnd):
             self.moni.bind(hwnd)
     def should_click(self):
@@ -108,15 +109,16 @@ class AutoTFT(HookKeyMouse):
 
             if setting.is_seat:
 
-                if self.max_color is not None:
+                if self.max_color is not None :
                     area_remaining=9
-                    for area in setting.seat_area_list:
-                        percentage=calculate_color_percentage(self.screen[area['y1']:area['y2'],area['x1']:area['x2']],self.max_color,50)
-                        if percentage<0.7:
-                            area_remaining-=1
+                    if self.num_err>0:
+                        for area in setting.seat_area_list:
+                            percentage=calculate_color_percentage(self.screen[area['y1']:area['y2'],area['x1']:area['x2']],self.max_color,50)
+                            if percentage<0.7:
+                                area_remaining-=1
 
-                    if area_remaining<1:
-                        return -4
+                        if area_remaining<1:
+                            return -4
 
 
                 else:
@@ -174,7 +176,7 @@ class AutoTFT(HookKeyMouse):
             return False
         window_set_activate(self.moni.hwnd)
         self.moni.mouse_left_click(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'],0.01)
-        time.sleep(0.3)
+        time.sleep(0.2)
         #判断是否购买成功prod_color
         self.screen = self.get_screen()
         for p in setting.prod_area_list[index]:
@@ -183,6 +185,8 @@ class AutoTFT(HookKeyMouse):
             #print(p['x'],p['y'],color_rgb,setting.prod_color)
             #如果发现有一个颜色不一样  说明没有买成功还是属于提醒状态
             if not is_color(color_rgb, setting.prod_color, tolerance=40):
+                if setting.is_seat:
+                    self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
                 return False
         if setting.is_seat:
             self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
@@ -212,7 +216,7 @@ class AutoTFT(HookKeyMouse):
                 return 0
         return 0
     def run(self):
-        num_err=0
+        self.num_err=0
         self.is_runing=True
         while True:
             if not self.is_runing:
@@ -225,10 +229,10 @@ class AutoTFT(HookKeyMouse):
                 if index >= 0 :
                     _ret=self.click_prod(index)
                     if _ret:
-                        num_err=0
+                        self.num_err=0
                     else:
-                        num_err+=1
-                        if num_err>=2:
+                        self.num_err+=1
+                        if self.num_err>=2:
                             self.is_runing = False
                             self.sg.show_log.emit("提醒:目前已关闭自动拿牌 按~键恢复", (255, 0, 0),20000)
                             return

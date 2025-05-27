@@ -1,6 +1,9 @@
 免费开源地址:https://gitee.com/LanRenZhiNeng/lan-ren-tft
 
 外服版更新点否,不支持自动更新
+★LRTFT1.19更新说明★
+1.优化 拿牌逻辑 使之更加流畅
+2.优化 光速位移 的精准度
 
 ★LRTFT1.18更新说明★
 1.优化部分逻辑
