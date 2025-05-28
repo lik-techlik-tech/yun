@@ -10,7 +10,8 @@ from PyQt5.QtWidgets import QApplication
 from pynput.keyboard import KeyCode, Key
 from moni.hook_key_mouse import HookKeyMouse
 from moni.moni import MoNiInterface,MoNi
-from tools.utils import is_color, window_set_activate, get_max_color, calculate_color_percentage, is_button_down
+from tools.utils import is_color, window_set_activate, get_max_color, calculate_color_percentage, is_button_down, \
+    window_is_valid
 from tools.screenshot import screenshot
 import setting
 class AutoTFT(HookKeyMouse):
@@ -27,6 +28,7 @@ class AutoTFT(HookKeyMouse):
     def set_sg(self,sg):
         self.sg=sg
     def on_release(self, key):
+
         if key == KeyCode.from_char('`'):
             if self.is_runing:
                 self.sg.show_log.emit("关闭拿牌模式",(255,0,0),2000)
@@ -41,19 +43,27 @@ class AutoTFT(HookKeyMouse):
         elif key == Key.up:
             #取到当前窗口句柄
             hwnd = win32gui.GetForegroundWindow()
+            if not window_is_valid(self.moni.hwnd):
+                self.get_game_hwnd()
             if hwnd==self.moni.hwnd:
                 self.sg.switch_id.emit(False)
         elif key == Key.down:
             hwnd = win32gui.GetForegroundWindow()
+            if not window_is_valid(self.moni.hwnd):
+                self.get_game_hwnd()
             if hwnd == self.moni.hwnd:
                 self.sg.switch_id.emit(True)
         elif key == Key.left:
             hwnd = win32gui.GetForegroundWindow()
+            if not window_is_valid(self.moni.hwnd):
+                self.get_game_hwnd()
             if hwnd == self.moni.hwnd:
                 self.sg.show_log.emit("光速位移\n←←←←←←←←←", (255, 255, 0), 600)
                 threading.Thread(target=self.run_change_location,args=(2,),daemon=True).start()
         elif key == Key.right:
             hwnd = win32gui.GetForegroundWindow()
+            if not window_is_valid(self.moni.hwnd):
+                self.get_game_hwnd()
             if hwnd == self.moni.hwnd:
                 self.sg.show_log.emit("光速位移\n→→→→→→→→→", (255, 255, 0), 600)
                 threading.Thread(target=self.run_change_location,args=(1,),daemon=True).start()
@@ -99,7 +109,7 @@ class AutoTFT(HookKeyMouse):
                         color_bgr = self.screen[y, x]
                         color_rgb = [color_bgr[2], color_bgr[1], color_bgr[0]]
                         # print(i ,x, y,color_rgb,prod_zack["color"])
-                        if not is_color(color_rgb, prod_zack["color"], tolerance=45):
+                        if not is_color(color_rgb, prod_zack["color"], tolerance=50):
                             # 只要有一个颜色不对 就不是
                             is_ok = False
                             break
@@ -148,7 +158,7 @@ class AutoTFT(HookKeyMouse):
                             if setting.mode == 2 and i == 4:  # 天选格子
                                 color_god_bgr = self.screen[setting.pos_god[1], setting.pos_god[0]]
                                 color_god_rgb = [color_god_bgr[2], color_god_bgr[1], color_god_bgr[0]]
-                                if not is_color(color_god_rgb, setting.color_god, tolerance=10):
+                                if not is_color(color_god_rgb, setting.color_god, tolerance=30):
                                     return -1
 
                             return i
@@ -204,10 +214,8 @@ class AutoTFT(HookKeyMouse):
         self.sg.hide_ui.emit()
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
-
         if hwnd!=0:
             importlib.reload(setting)  # 强制重新加载
-
             if setting.window_width>=640:
                 self.bind(hwnd)
                 self.max_color = None
@@ -252,8 +260,7 @@ class AutoTFT(HookKeyMouse):
             return
         self.is_change_location=True
         for pos in setting.location_pos_list:
-            if not self.is_runing:
-                return
+
             if fx==1:
                 self.moni.mouse_left_down(pos['x1'], pos['y1'])
                 time.sleep(0.03)
@@ -269,6 +276,7 @@ class AutoTFT(HookKeyMouse):
             time.sleep(0.03)
 
         self.is_change_location = False
+
 if __name__ == '__main__':
     moni =MoNi().create( 2559938,2)
     auto_tft=AutoTFT(moni)

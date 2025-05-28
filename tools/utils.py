@@ -87,6 +87,9 @@ def window_set_display_affinity(hwnd=0):
     dwAffinity = wintypes.DWORD(0x00000011)  # 使用wintypes模块,“0x00000001”可换成其他值
     dll = ctypes.cdll.LoadLibrary("C:\\WINDOWS\\system32\\user32.dll")  # 接着导入user32.dll 模块
     dll.SetWindowDisplayAffinity(hwnd, dwAffinity)
+def window_is_valid(hwnd=0):
+    return win32gui.IsWindow(hwnd)
+
 def window_set_show_hide(hwnd=0, show=True):
     '''
     显示隐藏窗口
