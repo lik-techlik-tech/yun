@@ -289,8 +289,10 @@ class main(QMainWindow, Ui_MainWindow):
                 #self.window_strategy_list.tw_strategy_list.scrollToItem(self.window_strategy_list.tw_strategy_list.currentItem(), QAbstractItemView.PositionAtTop)
                 try:
                     setting.is_seat=loaded_data['is_seat']
+                    self.auto_tft.is_seat=loaded_data['is_seat']
                     self.window_set.cb_seat.setChecked(loaded_data['is_seat'])
                 except:
+                    self.auto_tft.is_seat = False
                     self.window_set.cb_seat.setChecked(setting.is_seat)
                 if loaded_data['is_first']:
 

@@ -24,6 +24,7 @@ class AutoTFT(HookKeyMouse):
         self.moni=moni
         self.screen=None
         self.sg=None
+        self.is_seat=False
         self.max_color=None
     def set_sg(self,sg):
         self.sg=sg
@@ -35,6 +36,8 @@ class AutoTFT(HookKeyMouse):
                 self.is_runing=False
 
             else:
+                if not window_is_valid(self.moni.hwnd):
+                    self.get_game_hwnd()
                 self.sg.show_log.emit("开启拿牌模式",(255,255,0),2000)
                 self.is_runing=True
                 threading.Thread(target=self.run,daemon=True).start()
@@ -68,7 +71,7 @@ class AutoTFT(HookKeyMouse):
                 self.sg.show_log.emit("光速位移\n→→→→→→→→→", (255, 255, 0), 600)
                 threading.Thread(target=self.run_change_location,args=(1,),daemon=True).start()
         # elif key == KeyCode.from_char('d'):
-        #     if self.is_runing and setting.is_seat:
+        #     if self.is_runing and self.is_seat:
         #         # 取到当前窗口句柄
         #         hwnd = win32gui.GetForegroundWindow()
         #         if hwnd == self.moni.hwnd:
@@ -116,9 +119,7 @@ class AutoTFT(HookKeyMouse):
                     if is_ok:
                         return i
 
-
-            if setting.is_seat:
-
+            if self.is_seat:
                 if self.max_color is not None :
                     area_remaining=9
                     if self.num_err>0:
@@ -164,9 +165,6 @@ class AutoTFT(HookKeyMouse):
                             return i
 
 
-
-
-
             return -1
         except:
             print(traceback.format_exc())
@@ -195,10 +193,10 @@ class AutoTFT(HookKeyMouse):
             #print(p['x'],p['y'],color_rgb,setting.prod_color)
             #如果发现有一个颜色不一样  说明没有买成功还是属于提醒状态
             if not is_color(color_rgb, setting.prod_color, tolerance=40):
-                if setting.is_seat:
+                if self.is_seat:
                     self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
                 return False
-        if setting.is_seat:
+        if self.is_seat:
             self.moni.mouse_move(setting.prod_click_pos_list[index]['x'], setting.window_height)
         return  True
     def click_confirmed(self):
@@ -214,6 +212,7 @@ class AutoTFT(HookKeyMouse):
         self.sg.hide_ui.emit()
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
+
         if hwnd!=0:
             importlib.reload(setting)  # 强制重新加载
             if setting.window_width>=640:
