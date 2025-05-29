@@ -169,7 +169,7 @@ location_pos_list=[
     #{"x1": round_lr((781 + 171+171) * ratio), "y1": round_lr(906 * ratio), "x2": round_lr((1812 - 171-171) * ratio), "y2": round_lr(906 * ratio)},
 
     # 第三行
-    {"x1": round_lr(697 * ratio), "y1": round_lr(774 * ratio), "x2": round_lr(1703 * ratio), "y2": round_lr(774 * ratio)},
+    {"x1": round_lr(697 * ratio), "y1": round_lr(760 * ratio), "x2": round_lr(1703 * ratio), "y2": round_lr(790 * ratio)},
     {"x1": round_lr((697 + 167) * ratio), "y1": round_lr(774 * ratio), "x2": round_lr((1703 - 167) * ratio), "y2": round_lr(774 * ratio)},
     #{"x1": round_lr((697 + 167+ 167) * ratio), "y1": round_lr(774 * ratio), "x2": round_lr((1703 - 167-167) * ratio), "y2": round_lr(774 * ratio)},
 
@@ -188,7 +188,7 @@ location_pos_list=[
 
 is_seat=False
 mode=1 #赛博之城  2 强音争霸
-ver="1.2"
+ver="1.21"
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"

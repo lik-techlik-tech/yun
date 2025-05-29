@@ -183,7 +183,11 @@ class AutoTFT(HookKeyMouse):
             print(index)
             return False
         window_set_activate(self.moni.hwnd)
-        self.moni.mouse_left_click(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'],0.01)
+        self.moni.mouse_move(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])
+        time.sleep(0.01)
+        self.moni.mouse_left_down(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])
+        time.sleep(0.03)
+        self.moni.mouse_left_up(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])
         time.sleep(0.2)
         #判断是否购买成功prod_color
         self.screen = self.get_screen()
@@ -206,15 +210,22 @@ class AutoTFT(HookKeyMouse):
         self.sg.hide_ui.emit()
         window_set_activate(self.moni.hwnd)
         for i,pos in enumerate(setting.xiaodui_bt_pos):
-            time.sleep(0.4)
-            self.moni.mouse_left_click(pos['x'], pos['y'], 0.1)
+            time.sleep(0.2)
+            self.moni.mouse_move(pos['x'], pos['y'])
+            time.sleep(0.01)
+            self.moni.mouse_left_down(pos['x'], pos['y'])
+            time.sleep(0.03)
+            self.moni.mouse_left_up(pos['x'], pos['y'])
+
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)
         self.sg.hide_ui.emit()
     def get_game_hwnd(self):
         hwnd=win32gui.FindWindow(setting.GAME_CLASS, setting.GAME_TITLE)
 
         if hwnd!=0:
+            mode=setting.mode
             importlib.reload(setting)  # 强制重新加载
+            setting.mode=mode
             if setting.window_width>=640:
                 self.bind(hwnd)
                 self.max_color = None
