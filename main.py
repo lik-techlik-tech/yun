@@ -30,10 +30,14 @@ if __name__ == "__main__":
                 updatetxt = jcu.get_updatetxt()
                 if float(vardata[1]) > float(setting.ver):
                     window_update = FormUpdate()
-                    window_update.set_update(updatetxt,
-                                             f"当前版本:{setting.ver}  发现新版本 V{vardata[1]} 是否需要更新?",
-                                             vardata[0], vardata[2], vardata[3])
-
+                    if setting.mode_mn == 5:
+                        window_update.set_update(updatetxt,
+                                                 f"当前版本:{setting.ver}  发现新版本 V{vardata[1]} 是否需要更新?",
+                                                 vardata[0], vardata[4], vardata[3])
+                    else:
+                        window_update.set_update(updatetxt,
+                                                 f"当前版本:{setting.ver}  发现新版本 V{vardata[1]} 是否需要更新?",
+                                                 vardata[0], vardata[2], vardata[3])
                     window_update.exec_()
                     is_exit = window_update.is_exit
                     if is_exit:

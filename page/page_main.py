@@ -68,7 +68,7 @@ class main(QMainWindow, Ui_MainWindow):
         self.sg.show_log.connect(self.on_show_log)
         self.sg.switch_id.connect(self.on_switch_id)
         self.sg.update_ui.connect(self.update_ui)
-        moni = MoNi().create(0, 2)
+        moni = MoNi().create(0,  setting.mode_mn)
         self.auto_tft = AutoTFT(moni)
         self.auto_tft.set_sg(self.sg)
         self.auto_tft.get_game_hwnd()

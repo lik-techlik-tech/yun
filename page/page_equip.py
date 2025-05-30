@@ -91,12 +91,15 @@ class FormEquip(QWidget, Ui_FormEquip):
                 item_h_box.addWidget(lb_jt)
 
                 for equi in heroitem['equipment_id'].split(','):
-                    equip_data = equipId_get_data(equip_list, equi)
-                    if equip_data is None:  # 排除错误
-                        continue
-                    item_equip = ItemEquip(item_frame)
-                    item_equip.set_equip(equip_data)
-                    item_h_box.addWidget(item_equip)
+                    try:
+                        equip_data = equipId_get_data(equip_list, equi)
+                        if equip_data is None:  # 排除错误
+                            continue
+                        item_equip = ItemEquip(item_frame)
+                        item_equip.set_equip(equip_data)
+                        item_h_box.addWidget(item_equip)
+                    except:
+                        pass
 
                 self.v_box.addWidget(item_frame)
 

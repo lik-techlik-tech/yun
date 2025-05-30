@@ -86,11 +86,12 @@ class FormJobAndRace(QWidget, Ui_FormJobAndRace):
             # 看看装备里是否有转职和羁绊
             if item['equipment_id'] != '':
                 for equi in item['equipment_id'].split(','):
-                    equi_data = equipId_get_data(equip_list, equi)
-                    if equi_data is None:  # 排除错误
-                        continue
+
                     # 将羁绊和职业数据存进容器
                     try:
+                        equi_data = equipId_get_data(equip_list, equi)
+                        if equi_data is None:  # 排除错误
+                            continue
                         if equi_data['jobId'] != '0' and equi_data['jobId'] is not None:
                             job_list.append(equi_data['jobId'])
                     except:

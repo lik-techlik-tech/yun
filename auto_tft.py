@@ -185,6 +185,8 @@ class AutoTFT(HookKeyMouse):
         window_set_activate(self.moni.hwnd)
         self.moni.mouse_move(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])
         time.sleep(0.01)
+        if is_button_down(1):
+            return True
         self.moni.mouse_left_down(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])
         time.sleep(0.03)
         self.moni.mouse_left_up(setting.prod_click_pos_list[index]['x'],setting.prod_click_pos_list[index]['y'])

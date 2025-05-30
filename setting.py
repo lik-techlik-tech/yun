@@ -189,6 +189,7 @@ location_pos_list=[
 is_seat=False
 mode=1 #赛博之城  2 强音争霸
 ver="1.21"
+mode_mn=2 #  1 5是外服
 video_url="https://www.bilibili.com/video/BV1Jc411i7Qj/"
 author_url="https://space.bilibili.com/394281846"
 author_url="https://space.bilibili.com/394281846"
