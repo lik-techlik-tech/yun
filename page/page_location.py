@@ -50,6 +50,9 @@ class FormLocation(QWidget, Ui_FormLocation):
 
                 color=QColor(77,78,81)
                 for item in hero_location:
+                    if item['location']=="":
+
+                        continue
                     pos = item['location'].split(',')
                     if int(pos[0])-1==i and int(pos[1])-1==j:
                         try:

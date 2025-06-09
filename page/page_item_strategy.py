@@ -1,4 +1,6 @@
 import random
+import traceback
+
 import setting
 from tft import  tft
 from PyQt5.Qt import *
@@ -37,8 +39,24 @@ class ItemStrategy(QWidget, Ui_ItemStrategy):
             self.lb_tphot.setScaledContents(True)
             if strategy['quality']== "A":
                 self.lb_tphot.setPixmap(QPixmap(setting.Path_img + "A.png"))
+            elif  strategy['quality'] == "S":
+               self.lb_tphot.setPixmap(QPixmap(setting.Path_img + "S.png"))
             else:
-                self.lb_tphot.setPixmap(QPixmap(setting.Path_img + "S.png"))
+                # 创建并配置字体
+                font = QFont()
+                font.setFamily("Arial")  # 设置字体
+                font.setPointSize(int(13*setting.ratio))  # 设置字号
+                font.setBold(True)  # 设置粗体
+                font.setWeight(QFont.Bold)  # 设置字体粗细（可选）
+                pixmap = QPixmap(setting.Path_img + "X.png")
+                painter = QPainter(pixmap)
+                painter.setPen(QColor(219,158,80))  # 文字颜色
+                painter.setFont(font)  # 应用字体
+                painter.drawText(pixmap.rect(), Qt.AlignCenter, strategy['quality'])
+                painter.end()
+                self.lb_tphot.setPixmap(pixmap)
+
+
             self.lb_title.setText(strategy['detail']['line_name'])
     def update_item(self,mode=1):
         hero_location = self.strategy['detail']['hero_location']
@@ -49,14 +67,17 @@ class ItemStrategy(QWidget, Ui_ItemStrategy):
             chess_list=tft.chess_list
         else:
             chess_list = tft.chess_list2
+
         for heroitem in hero_location:
             try:
                 if heroitem['chess_type'] != 'hero':
                     continue
+                chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
             except:
+                traceback.print_exc()
                 continue
 
-            chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
+
 
             d = {'chess_id': heroitem['hero_id'], 'chess_name': chess_data["displayName"],
                  'chess_level': "3" if heroitem['hero_id'] in level_3_heros else "1",

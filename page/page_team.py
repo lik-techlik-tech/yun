@@ -37,6 +37,7 @@ class FormTeam(QWidget, Ui_FormTeam):
         #增加一行
         # new_col_index = self.tw_strategy_list.columnCount()
         # self.tw_strategy_list.insertColumn(new_col_index)
+
         item_chess=ItemChess(self)
         item_chess.set_chess(chess_id,chess_name,chess_level,chess_price)
         self.h_box.addWidget(item_chess)

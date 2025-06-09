@@ -66,7 +66,10 @@ class FormEquip(QWidget, Ui_FormEquip):
         level_3_heros = strategy['detail']['level_3_heros']
         for heroitem in hero_location:
             if heroitem['equipment_id'] != '':
-                chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
+                try:
+                    chess_data = chessId_get_data(chess_list, heroitem['hero_id'])
+                except:
+                    continue
                 d = {'chess_id': heroitem['hero_id'],
                      'chess_name': chess_data["displayName"],
                      'chess_level': "3" if heroitem['hero_id'] in level_3_heros else "1",

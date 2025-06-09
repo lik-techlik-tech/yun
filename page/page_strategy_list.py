@@ -30,10 +30,10 @@ class FormStrategyList(QWidget, Ui_FormStrategyList):
         if not self.is_lock:
             # 获取选中的项
             self.parent().window_equip.setVisible(True)
-            self.parent().window_location.setVisible(True)
-            self.parent().window_early.setVisible(False)
+            # self.parent().window_location.setVisible(True)
+            # self.parent().window_early.setVisible(False)
             self.parent().window_set.cb_equip.setChecked(True)
-            self.parent().window_set.cb_location.setChecked(True)
+            # self.parent().window_set.cb_location.setChecked(True)
 
             self.tw_strategy_list.cellWidget(self.tw_strategy_list.currentIndex().row(),0).update_item(setting.mode)
 

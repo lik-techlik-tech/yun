@@ -603,7 +603,9 @@ def race_get_background_sf(race, race_id, s, sftx=False):
                     return setting.Path_img + 'bg4.png', setting.Path_race2 + itemRace['alias'], itemRace
                 else:
                     return None
-    except:
+    except Exception as e:
+        print(e)
+
         return None
 def tanChudataForm(chessData, job, race):
     '''
