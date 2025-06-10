@@ -492,7 +492,7 @@ class TFT():#云顶攻略类 单列模式
         job_id = job_ss[0]
         job_num=job_list.count(job_id)
         try:
-            job_txt=f"{job_num}{self.get_job_or_race_data(job_id,job_num,"job",mode)[2]['name']} "
+            job_txt=f"{job_num}{self.get_job_or_race_data(job_id,job_num,'job',mode)[2]['name']} "
         except:
             job_txt = ""
 
@@ -506,7 +506,7 @@ class TFT():#云顶攻略类 单列模式
         race_num = race_list.count(race_id)
 
         try:
-            race_txt = f"{race_num}{self.get_job_or_race_data(race_id, race_num, "race", mode)[2]['name']} "
+            race_txt = f"{race_num}{self.get_job_or_race_data(race_id, race_num, 'race', mode)[2]['name']} "
         except:
             race_txt=""
 
