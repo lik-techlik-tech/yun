@@ -208,7 +208,8 @@ class TFT():#云顶攻略类 单列模式
         }
         if mode==1:
 
-            datas = {"req_group":[{"req_alias":"lineup_group_list","is_return_source":0,"req_params":{"queue_id":"1100","tier_part":"1","time_type":"d"}}]}
+            datas = {"req_group":[{"req_alias":"lineup_group_list","is_return_source":0,"req_params":{"queue_id":"1100","tier_part":"2","time_type":"d"}}]}
+
         else:
             datas = {"req_group": [{"req_alias": "lineup_group_list", "is_return_source": 0,
                                     "req_params": {"queue_id": "6110", "tier_part": "255", "time_type": "d"}}]}
