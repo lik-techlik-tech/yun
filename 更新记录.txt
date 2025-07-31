@@ -1,6 +1,9 @@
 免费开源地址:https://gitee.com/LanRenZhiNeng/lan-ren-tft
 
 ★LRTFT1.23更新说明★
+1.优化 对接S15赛季
+
+★LRTFT1.23更新说明★
 1.优化 胜率阵容数据的准确性
 
 ★LRTFT1.22更新说明★

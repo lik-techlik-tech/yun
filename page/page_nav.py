@@ -3,8 +3,7 @@ import webbrowser
 from PyQt5.Qt import *
 from PyQt5.QtCore import *
 import setting
-import tft
-from tft import tft_encrypt_to_str, tft_encrypt_to_str2
+from tft import tft_encrypt_to_str
 from tools.utils import chess_id_to_tftid
 from ui.form_nav import Ui_FormNav
 class FormNav(QWidget, Ui_FormNav):
@@ -45,12 +44,11 @@ class FormNav(QWidget, Ui_FormNav):
 
         if setting.mode==1:
             id_list = [int(item['chess_id']) for item in self.parent().window_team.chess_datas]
-            tft_str = tft_encrypt_to_str(id_list)
+            tft_str = tft_encrypt_to_str(id_list,mode=setting.mode)
         else:
 
             id_list = [int(chess_id_to_tftid(self.parent().tft.chess_list2, item['chess_id'])) for item in self.parent().window_team.chess_datas]
-            print(id_list)
-            tft_str = tft_encrypt_to_str2(id_list)
+            tft_str = tft_encrypt_to_str(id_list,mode=setting.mode)
         self.clipboard.setText(tft_str)
         if len(id_list)<=0 or self.parent().auto_tft.moni.hwnd==0:
             self.parent().on_show_log("请先运行游戏,点击这个后会自动把阵容复制到官方的小队规划里",(255,0,0),1000)

@@ -214,9 +214,9 @@ class AutoTFT(HookKeyMouse):
         for i,pos in enumerate(setting.xiaodui_bt_pos):
             time.sleep(0.2)
             self.moni.mouse_move(pos['x'], pos['y'])
-            time.sleep(0.01)
+            time.sleep(0.05)
             self.moni.mouse_left_down(pos['x'], pos['y'])
-            time.sleep(0.03)
+            time.sleep(0.05)
             self.moni.mouse_left_up(pos['x'], pos['y'])
 
             # self.moni.mouse_left_click(pos['x'], pos['y'], 0.01)

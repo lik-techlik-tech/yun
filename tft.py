@@ -7,7 +7,7 @@ from tools.utils import chessId_get_data, equipId_get_data, job_get_background_s
 
 # 忽略 InsecureRequestWarning
 warnings.filterwarnings('ignore', category=urllib3.exceptions.InsecureRequestWarning)
-
+#因为没啥规律 只能手动建表了
 mode2_d = {
     "24f": 10005,
     "254": 10010,
@@ -70,24 +70,91 @@ mode2_d = {
     "286": 10059,
     "289": 10062,
 }
+mode1_d = {
+    "15a": 10357,
+    "168": 10368,
+    "16a": 10371,
+    "018": 10372,
+"173":10380 ,
+"175": 10383,
+"176":10384 ,
+"017": 10391,
+"17d": 10394,
+"180": 10396,
+"185": 10402,
+"01b": 10409,
+"18d": 10419,
+"197": 10434,
+"014": 10366,
+"016":10370,
+"16c": 10374,
+"16f": 10377,
+"172": 10379,
+"174": 10382,
+"177": 10385,
+"17b": 10393,
+"184": 10399,
+"00d": 10408,
+"01a": 10425,
+"192": 10429,
+"193": 10430,
+"15b": 10358,
+"164": 10362,
+"166": 10365,
+"16e": 10376,
+"19a": 10386,
+"17e": 10395,
+"01d": 10397,
+"1c1": 10400,
+"013":10405 ,
+"00f": 10410,
+"18c": 10413,
+"18e":10423 ,
+"191": 10426,
+"194": 10431,
+"198": 10435,
+"15c": 10359,
+"15e": 10360,
+"16d": 10375,
+"170": 10378,
+"019": 10381,
+"171": 10387,
+"179": 10390,
+"182": 10398,
+"187": 10403,
+"188": 10404,
+"18a":10407 ,
+"199": 10427,
+"196": 10433,
+"163": 10361,
+"16b": 10373,
+"178": 10388,
+"189": 10406,
+"01c":10422 ,
+"190": 10424,
+"195": 10432,
+"01e": 10436,
 
-def hex_decrypt(hex_str:str):
-    """解密函数"""
-    num = int(hex_str, 16)
-    return num + 9538
-def hex_encrypt(dec_num:int):
-    """加密函数"""
-    original = dec_num - 9538
-    return format(original, '03x')  # 转为三位小写，补前导零
-def hex_decrypt2(hex_str:str):
+}
+
+def hex_decrypt(hex_str:str,mode=1):
     """解密函数"""
     #没啥规律 所以直接写死
-    return mode2_d[hex_str]
-def hex_encrypt2(dec_num:int):
+    if mode==1:
+        return mode1_d[hex_str]
+    else:
+        return mode2_d[hex_str]
+def hex_encrypt(dec_num:int,mode=1):
     """加密函数"""
-    key = next(k for k, v in mode2_d.items() if v == dec_num)
+    if mode == 1:
+        #李青 多形态
+        if dec_num==10439 or dec_num==10440 or dec_num==10441:
+            dec_num=10388
+        key = next(k for k, v in mode1_d.items() if v == dec_num)
+    else:
+        key = next(k for k, v in mode2_d.items() if v == dec_num)
     return key  # 转为三位小写，补前导零
-def tft_decrypt_to_list(tft_hexstr='023142ed2ff2f42e930c2fe2f731f000TFTSet14'):
+def tft_decrypt_to_list(tft_hexstr='0224f000000000000000000000000000TFTSet10',mode=1):
     '''
     解密tft小队字符串 返回英雄id列表
     :return: int
@@ -95,53 +162,23 @@ def tft_decrypt_to_list(tft_hexstr='023142ed2ff2f42e930c2fe2f731f000TFTSet14'):
     hexstr = tft_hexstr[2:-8].strip()
     #将hexstr 3个为一个词 分割
     id_list = [hexstr[i:i+3] for i in range(0, len(hexstr), 3) if hexstr[i:i+3]!="000"]
-    id_list = [hex_decrypt(item) for item in id_list]
+    id_list = [hex_decrypt(item,mode) for item in id_list]
+
     return id_list
-def tft_encrypt_to_str(id_list=list):
+def tft_encrypt_to_str(id_list=list,mode=1):
     '''
     解密tft小队字符串 返回英雄id列表
     :return: int
     '''
     hexstr_start="02"
-    hexstr_end = "TFTSet14"
+    if mode==1:
+        hexstr_end = "TFTSet15"
+    else:
+        hexstr_end = "TFTSet10"
     # id_list 补足10个成员 补足的都用000填充后面的成员
     hex_list=[ ]
     for item in id_list:
-        if item==10348:
-            item=11356
-        hex_list.append(hex_encrypt(item))
-    #补足10个成员
-    target_length = 10
-    fill_value = "000"
-    missing_elements = target_length - len(hex_list)
-    # 使用 extend() 方法补充
-    hex_list.extend([fill_value] * missing_elements)
-    hexstr=hexstr_start+"".join(hex_list)+hexstr_end
-    return hexstr
-def tft_decrypt_to_list2(tft_hexstr='0224f000000000000000000000000000TFTSet10'):
-    '''
-    解密tft小队字符串 返回英雄id列表
-    :return: int
-    '''
-    hexstr = tft_hexstr[2:-8].strip()
-    #将hexstr 3个为一个词 分割
-    id_list = [hexstr[i:i+3] for i in range(0, len(hexstr), 3) if hexstr[i:i+3]!="000"]
-    id_list = [hex_decrypt2(item) for item in id_list]
-
-    return id_list
-def tft_encrypt_to_str2(id_list=list):
-    '''
-    解密tft小队字符串 返回英雄id列表
-    :return: int
-    '''
-    hexstr_start="02"
-    hexstr_end = "TFTSet10"
-    # id_list 补足10个成员 补足的都用000填充后面的成员
-    hex_list=[ ]
-    for item in id_list:
-
-        hex_list.append(hex_encrypt2(item))
-
+        hex_list.append(hex_encrypt(item,mode=mode))
     #补足10个成员
     target_length = 10
     fill_value = "000"
@@ -153,7 +190,7 @@ def tft_encrypt_to_str2(id_list=list):
 class TFT():#云顶攻略类 单列模式
     def __init__(self):
         self.headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36 Edg/108.0.1462.42'}
-        self.saiji = "s14"  # 赛季
+        self.saiji = "s15"  # 赛季
 
         self.chess_list = self.get_chess()# 棋子资料
         self.equip_list = self.get_equip()# 装备资料
@@ -171,7 +208,6 @@ class TFT():#云顶攻略类 单列模式
 
         self.strategy_list+=self.get_winning_list(1)  # 攻略列表 包含 所有的攻略成员
         self.strategy_list2+=self.get_winning_list(2)  # 攻略列表 包含 所有的攻略成员
-
     def maopao(self,list):  # 冒泡排序
         length = len(list)
         for i in range(length - 1):
@@ -272,6 +308,8 @@ class TFT():#云顶攻略类 单列模式
                 assist_chess = [self.chess_TFTID_to_chessId(it,mode) for it in assist_chess ]
 
             chess_list=chess_list[:10] #最多10个
+            if len(chess_list)==0:
+                return []
             d["detail"]["level_3_heros"] = ",".join([chess_list[0]] + assist_chess)
             for i_chess,item_chess in  enumerate(chess_list):
                 _d_hero={}
@@ -306,14 +344,17 @@ class TFT():#云顶攻略类 单列模式
                               headers=self.headers,verify=False)
         else:
             res = requests.get(
-                f"http://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/s14/6/6110/lineup_detail_total.json",
+                f"http://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/{self.saiji}/6/6110/lineup_detail_total.json",
                 headers=self.headers, verify=False)
-        __data_list=self.maopao(json.loads(res.text)['lineup_list'])
+        try:
+            __data_list=self.maopao(json.loads(res.text)['lineup_list'])
 
-        for i,item in enumerate(__data_list):
-            __data_list[i]["detail"]=json.loads(item["detail"].replace("\n", "").replace("\r\n", ""), strict=False)
+            for i,item in enumerate(__data_list):
+                __data_list[i]["detail"]=json.loads(item["detail"].replace("\n", "").replace("\r\n", ""), strict=False)
 
-        return __data_list
+            return __data_list
+        except:
+            return []
     def get_chess(self,mode=1):#f获取所以棋子的资料，返回一个列表
 
         if mode == 1:
@@ -537,25 +578,17 @@ class TFT():#云顶攻略类 单列模式
 
 tft = TFT()
 if __name__=="__main__":
-    #mode=1
+    mode=1
 
-    # tft_hexstr = '0231d31431331230f31571a30b316000TFTSet14'
-    # id_list = tft_decrypt_to_list(tft_hexstr)
-    # tft_str = tft_encrypt_to_str(id_list)
-    # name_list = [tft.chess_id_to_name(item) for item in id_list]
-    # print("解密:", id_list, "=", name_list, "\n加密:", tft_str, "\n测试结果:", tft_str == tft_hexstr)
-    #
-    # [print(tft.strategy_list2[x]['detail']["line_name"]) for x in range(len(tft.strategy_list2))]
+    tft_hexstr = '0216316b17818901c19019501e000000TFTSet15'
+    id_list = tft_decrypt_to_list(tft_hexstr,mode=1)
+    tft_str = tft_encrypt_to_str(id_list,mode=1)
+    name_list = [tft.chess_id_to_name(item,mode=1) for item in id_list]
+    print("解密:", id_list, "=", name_list, "\n加密:", tft_str, "\n测试结果:", tft_str == tft_hexstr)
+
+    [print(tft.strategy_list2[x]['detail']["line_name"]) for x in range(len(tft.strategy_list2))]
 
 
-    #mode=2
-    tft = TFT()
-    tft_hexstr = '0224f25425626026726826f27127b27cTFTSet10'
-    id_list = tft_decrypt_to_list2(tft_hexstr)
-    tft_str = tft_encrypt_to_str2(id_list)
-    name_list = [tft.chess_id_to_name2(item,2) for item in id_list]
-    print("解密:", id_list, "=", name_list,"\n原始:", tft_hexstr, "\n加密:", tft_str, "\n测试结果:", tft_str == tft_hexstr)
 
-    #[print(tft.strategy_list2[x]['detail']["line_name"]) for x in range(len(tft.strategy_list2))]
 
 

@@ -56,6 +56,7 @@ class Ui_FormNav(object):
         self.bt_sponsorship.setObjectName("bt_sponsorship")
         self.gridLayout.addWidget(self.bt_sponsorship, 5, 0, 1, 1)
         self.bt_strategy2 = QtWidgets.QPushButton(self.frame)
+        self.bt_strategy2.setEnabled(False)
         font = QtGui.QFont()
         font.setFamily("微软雅黑")
         font.setPointSize(11)
@@ -73,6 +74,6 @@ class Ui_FormNav(object):
         _translate = QtCore.QCoreApplication.translate
         FormNav.setWindowTitle(_translate("FormNav", "Form"))
         self.bt_confirmed.setText(_translate("FormNav", "小队规划"))
-        self.bt_strategy.setText(_translate("FormNav", "赛博之城"))
+        self.bt_strategy.setText(_translate("FormNav", "格斗大赛"))
         self.bt_sponsorship.setText(_translate("FormNav", "赞助懒人"))
-        self.bt_strategy2.setText(_translate("FormNav", "强音争霸"))
+        self.bt_strategy2.setText(_translate("FormNav", "天下无双"))
