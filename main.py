@@ -3,11 +3,9 @@ import sys
 from PyQt5.QtCore import QFile
 from PyQt5.QtWidgets import QApplication
 import setting
-from page.page_main import main
 from page.page_update import FormUpdate
 from tools.check_update import CheckUpdate
 from tools.utils import is_compiled
-
 
 def load_qss(file_path):
     file = QFile(file_path)
@@ -45,8 +43,7 @@ if __name__ == "__main__":
         else:
             print("源码运行")
 
-
-
+        from page.page_main import main
         #主窗口
         window_main = main()
         window_main.show()

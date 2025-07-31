@@ -9,7 +9,6 @@ import requests
 from PyQt5.Qt import *
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
-
 from auto_tft import AutoTFT
 from moni.hook_key_mouse import HookKeyMouse
 from moni.moni import MoNi

@@ -575,7 +575,6 @@ class TFT():#云顶攻略类 单列模式
             _data = race_get_background_sf(race_list, id,num)
         return _data
 
-
 tft = TFT()
 if __name__=="__main__":
     mode=1
